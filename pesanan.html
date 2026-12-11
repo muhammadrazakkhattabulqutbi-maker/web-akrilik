@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pesanan Saya | Lombok Akrilik</title>
+    <link rel="icon" href="images/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <header id="site-header" class="site-header"></header>
+
+    <main class="container">
+      <div class="page-head">
+        <div class="breadcrumb"><a href="index.html">Beranda</a> / Pesanan Saya</div>
+        <h1>Pesanan Saya</h1>
+        <p style="color: var(--muted)">Lacak tahap pesanan dengan kode pesanan, atau lihat riwayat pesanan di akunmu.</p>
+      </div>
+
+      <div id="notice"></div>
+
+      <form class="panel lacak" id="track-form">
+        <label class="field">
+          <span>Kode pesanan</span>
+          <input type="text" id="track-code" placeholder="contoh: LA-261210-AB12" autocomplete="off" required />
+        </label>
+        <button class="btn" type="submit">Lacak Pesanan</button>
+      </form>
+
+      <div id="result"></div>
+
+      <section>
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">RIWAYAT</span>
+            <h2>Riwayat pesanan.</h2>
+          </div>
+          
+        </div>
+        <div id="history"></div>
+      </section>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/receipt.js"></script>
+    <script src="js/pesanan.js"></script>
+  </body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buat Pesanan | Lombok Akrilik</title>
+    <link rel="icon" href="images/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <header id="site-header" class="site-header"></header>
+
+    <main class="container">
+      <div class="page-head">
+        <div class="breadcrumb"><a href="index.html">Beranda</a> / Buat Pesanan</div>
+        <h1>Buat Pesanan</h1>
+        <p style="color: var(--muted)">
+          Pilih produk, ukuran, dan jumlah. Harga langsung dihitung otomatis. Tambahkan ke keranjang lalu bayar sekaligus.
+        </p>
+      </div>
+
+      <div class="order-layout">
+        <form class="panel form" id="order-form" novalidate>
+          <h3>Detail Pesanan</h3>
+
+          <label class="field">
+            <span>Produk *</span>
+            <select name="produk" id="f-produk" required></select>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Ukuran *</span>
+              <select name="ukuran" id="f-ukuran" required disabled>
+                <option value="">Pilih produk dulu</option>
+              </select>
+            </label>
+            <div class="field">
+              <span>Jumlah *</span>
+              <div class="qty">
+                <button type="button" id="qty-minus" aria-label="Kurangi">&minus;</button>
+                <input type="number" name="jumlah" id="f-jumlah" min="1" value="1" inputmode="numeric" required />
+                <button type="button" id="qty-plus" aria-label="Tambah">+</button>
+              </div>
+              <small class="hint" id="stock-hint"></small>
+            </div>
+          </div>
+
+          <div class="price-box" id="price-box" aria-live="polite">
+            <div><small>Harga satuan</small><b id="p-unit">-</b></div>
+            <div><small>Jumlah</small><b id="p-qty">-</b></div>
+            <div class="price-box__total"><small>Total harga</small><b id="p-total">Rp 0</b></div>
+          </div>
+
+          <label class="field">
+            <span>Catatan pemesanan (desain / tulisan / warna)</span>
+            <textarea name="catatan" id="f-catatan" rows="3" placeholder="Tulisan yang dicetak, warna, bahan, referensi desain."></textarea>
+          </label>
+
+          <div class="field">
+            <span>Foto / video referensi (opsional)</span>
+            <label class="upload" id="upload-zone">
+              <input type="file" id="f-media" accept="image/*,video/*" multiple hidden />
+              <strong>+ Pilih foto atau video</strong>
+              <small>Contoh desain yang kamu inginkan. Maks. 5 file, video maks. 30 MB. Owner akan melihatnya di catatan pesanan.</small>
+            </label>
+            <div class="media-list" id="media-list"></div>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <div class="actions">
+            <button class="btn btn--outline" type="submit" data-mode="cart">+ Tambah ke Keranjang</button>
+            <button class="btn" type="submit" data-mode="buy">Beli Sekarang &rarr;</button>
+          </div>
+          <p class="note">Butuh ukuran di luar pilihan? <a class="link-accent" data-wa href="#">Konsultasi via WhatsApp</a>.</p>
+        </form>
+
+        <aside class="panel aside">
+          <h3>Alur singkat</h3>
+          <ol class="plain-steps">
+            <li>Pilih produk, ukuran, dan jumlah. Total harga muncul otomatis.</li>
+            <li>Isi catatan dan unggah foto/video referensi bila ada.</li>
+            <li>Klik <b>Tambah ke Keranjang</b> (bisa pesan beberapa produk), lalu buka <a class="link-accent" href="keranjang.html">Keranjang</a>.</li>
+            <li>Di keranjang, isi data, pilih metode pembayaran, lalu <b>Checkout</b>.</li>
+            <li>Pantau tahap pesanan di <a class="link-accent" href="pesanan.html">Pesanan Saya</a>.</li>
+          </ol>
+        </aside>
+      </div>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/pesan.js"></script>
+  </body>
+</html>

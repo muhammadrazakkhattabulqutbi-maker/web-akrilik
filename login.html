@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Masuk | Lombok Akrilik</title>
+    <link rel="icon" href="images/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <header id="site-header" class="site-header"></header>
+
+    <main class="container">
+      <div class="login-wrap">
+        <section class="panel login">
+          <img class="login__logo" src="images/logo.png" alt="Logo Lombok Akrilik" />
+          <h1>Selamat datang</h1>
+          <p class="login__sub">Masuk untuk checkout dan memantau pesananmu.</p>
+
+          <div class="tabs" role="tablist">
+            <button type="button" class="is-active" role="tab" data-tab="masuk">Masuk</button>
+            <button type="button" role="tab" data-tab="daftar">Daftar</button>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+
+          <form class="form" id="form-masuk" novalidate>
+            <label class="field">
+              <span>No. WhatsApp</span>
+              <input type="text" name="id" autocomplete="username" required />
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <input type="password" name="password" autocomplete="current-password" required />
+            </label>
+            <label class="check" style="display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:14px">
+              <input type="checkbox" name="remember" checked /> Ingat saya (tetap masuk 30 hari)
+            </label>
+            <button class="btn" type="submit" style="width: 100%">Masuk</button>
+          </form>
+
+          <form class="form" id="form-daftar" novalidate hidden>
+            <label class="field">
+              <span>Nama lengkap *</span>
+              <input type="text" name="nama" autocomplete="name" required />
+            </label>
+            <label class="field">
+              <span>No. WhatsApp * (dipakai untuk masuk)</span>
+              <input type="tel" name="wa" autocomplete="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required />
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Password *</span>
+                <input type="password" name="password" autocomplete="new-password" minlength="6" required />
+              </label>
+              <label class="field">
+                <span>Ulangi password *</span>
+                <input type="password" name="password2" autocomplete="new-password" required />
+              </label>
+            </div>
+            <button class="btn" type="submit" style="width: 100%">Buat Akun</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/login.js"></script>
+  </body>
+</html>
