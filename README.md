@@ -27,6 +27,7 @@ lombok-akrilik/
 │   ├── products.js   Data AWAL kategori, produk, ukuran, harga, stok
 │   ├── store.js      Penyimpanan data (produk, pesanan, akun) di browser
 │   ├── auth.js       Login, daftar, keluar, ganti password admin
+│   ├── inputs.js     Tombol mata password & ikon kolom (otomatis di semua halaman)
 │   ├── media.js      Penyimpanan foto/video referensi (IndexedDB)
 │   ├── cart.js       Keranjang
 │   ├── utils.js, layout.js, payment.js, orders.js, receipt.js
@@ -34,6 +35,9 @@ lombok-akrilik/
 │   └── admin.js      Semua logika Dashboard Admin
 └── images/           Logo, banner, foto produk
 ```
+
+## Tampilan HP, tablet, desktop
+Semua halaman responsif. Di HP menu atas bisa digeser (tepi kanan memudar) dan tombol WhatsApp jadi ikon bulat; di tablet menu dibungkus agar semua terlihat; di dashboard admin, tabel produk dan pesanan otomatis menjadi kartu saat ruang sempit.
 
 ## Alur pelanggan
 1. Pilih produk di `pesan.html`, lalu pilih **ukuran** dan **jumlah**: harga satuan dan total tampil otomatis.

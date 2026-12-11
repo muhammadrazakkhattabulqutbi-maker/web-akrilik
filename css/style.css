@@ -2347,3 +2347,108 @@ form[hidden] {
   border-radius: 999px;
 }
 .back-btn:hover { background: var(--red-soft, #fdecef); }
+
+/* ---------- Kolom input: ikon kiri & tombol mata password (js/inputs.js) ---------- */
+.in-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.in-wrap > input {
+  width: 100%;
+}
+.in-wrap.has-icon > input {
+  padding-left: 44px;
+}
+.in-wrap.has-eye > input {
+  padding-right: 48px;
+}
+.in-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: #64748b;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.in-wrap:focus-within .in-icon {
+  color: var(--red, #c8201e);
+}
+.in-icon svg,
+.in-eye svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.in-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  color: #64748b;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  transform: translateY(-50%);
+}
+.in-eye:hover,
+.in-eye[aria-pressed="true"] {
+  color: var(--red, #c8201e);
+}
+.in-eye:focus-visible {
+  outline: 2px solid var(--red, #c8201e);
+}
+::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+/* =========================================================
+   RESPONSIF TAMBAHAN (HP · tablet · desktop)
+   ========================================================= */
+
+/* Teks umum tidak ikut membesar saat HP diputar */
+html { -webkit-text-size-adjust: 100%; }
+img, video, svg { max-width: 100%; }
+
+/* Tablet: menu atas dibungkus rapi, semua menu terlihat (tidak terpotong) */
+@media (min-width: 561px) and (max-width: 900px) {
+  .catbar__nav { flex-wrap: wrap; justify-content: center; }
+  .catbar__nav a { padding: 10px 14px; }
+  .catbar__spacer { display: none; }
+}
+
+/* HP: menu bisa digeser, tepi kanan memudar sebagai petunjuk masih ada menu lain */
+@media (max-width: 560px) {
+  .catbar__nav {
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+    scroll-snap-type: x proximity;
+  }
+  .catbar__nav a { scroll-snap-align: start; }
+
+  /* Tombol WhatsApp jadi bulat (ikon saja) agar tidak menutupi konten */
+  .whatsapp-float { padding: 13px; right: 14px; bottom: 14px; }
+  .whatsapp-float .wa-text { display: none; }
+  .whatsapp-float svg { width: 26px; height: 26px; }
+
+  .back-btn { margin-bottom: 8px; }
+}
+
+/* Layar sangat lebar: isi tidak melebar berlebihan */
+@media (min-width: 1500px) {
+  .container { max-width: 1320px; }
+}

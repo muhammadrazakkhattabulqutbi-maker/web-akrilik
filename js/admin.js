@@ -242,7 +242,7 @@
       '<div class="a-head"><div><h1>Pesanan</h1><p class="a-sub">Ubah tahap pesanan dan status pembayaran. Pelanggan langsung melihat perubahannya di Pesanan Saya.</p></div></div>' +
       '<div class="toolbar">' +
       (cancelledCount ? '<button type="button" class="a-btn a-btn--danger" data-act="del-cancelled">Hapus semua yang dibatalkan (' + cancelledCount + ")</button>" : "") +
-      '<input type="search" id="o-q" placeholder="Cari kode, nama, nomor, produk..." value="' + esc(orderFilter.q) + '">' +
+      '<input type="search" id="o-q" placeholder="Cari kode pesanan, nama, nomor, atau produk..." value="' + esc(orderFilter.q) + '">' +
       '<select id="o-status"><option value="">Semua tahap</option>' + STATUS.map(function (s) {
         return '<option value="' + s.key + '"' + (orderFilter.status === s.key ? " selected" : "") + ">" + esc(s.label) + "</option>";
       }).join("") + "</select>" +
@@ -250,7 +250,7 @@
       '<option value="belum"' + (orderFilter.bayar === "belum" ? " selected" : "") + ">Belum dibayar</option>" +
       '<option value="lunas"' + (orderFilter.bayar === "lunas" ? " selected" : "") + ">Sudah dibayar</option></select>" +
       "</div>" +
-      '<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Pelanggan</th><th>Pesanan</th><th class="num">Total</th><th>Pembayaran</th><th>Tahap</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+      '<div class="table-wrap"><table class="tbl-cards tbl-orders"><thead><tr><th>Kode</th><th>Pelanggan</th><th>Pesanan</th><th class="num">Total</th><th>Pembayaran</th><th>Tahap</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>";
 
     var q = App.$("#o-q");
     q.addEventListener("input", function () {
@@ -371,7 +371,7 @@
         '<td><img class="thumb" src="' + esc(App.productImage(p)) + '" alt="" onerror="this.onerror=null;this.src=\'images/logo.png\'"></td>' +
         "<td><b>" + esc(p.name) + "</b><small>" + esc(p.category) + "</small></td>" +
         "<td>" + priceRange(p) + "<small>" + p.sizes.length + " ukuran</small></td>" +
-        '<td><input class="cell-num" type="number" min="0" value="' + p.stok + '" data-stock="' + esc(p.slug) + '" aria-label="Stok ' + esc(p.name) + '"></td>' +
+        '<td><input class="cell-num" type="number" min="0" placeholder="0" value="' + p.stok + '" data-stock="' + esc(p.slug) + '" aria-label="Stok ' + esc(p.name) + '"></td>' +
         "<td>" + state + "</td>" +
         '<td><div class="row-actions"><a class="a-btn" target="_blank" rel="noopener" href="detail.html?p=' + encodeURIComponent(p.slug) + '">Cek</a><button type="button" class="a-btn" data-act="edit-product" data-slug="' + esc(p.slug) + '">Edit</button>' +
         '<button type="button" class="a-btn a-btn--danger" data-act="del-product" data-slug="' + esc(p.slug) + '">Hapus</button></div></td>' +
@@ -389,9 +389,9 @@
       '<div class="a-head"><div><h1>Produk &amp; Stok</h1><p class="a-sub">Tambah produk, atur stok dan harga per ukuran, atau hapus produk. Perubahan langsung tampil di website.</p></div>' +
       '<button type="button" class="a-btn a-btn--primary" data-act="add-product">+ Tambah Produk</button></div>' +
       '<div class="chips">' + chips + "</div>" +
-      '<div class="toolbar"><input type="search" id="p-q" placeholder="Cari produk atau kategori..." value="' + esc(productQuery) + '">' +
+      '<div class="toolbar"><input type="search" id="p-q" placeholder="Cari nama produk atau kategori..." value="' + esc(productQuery) + '">' +
       '<button type="button" class="a-btn a-btn--danger" data-act="del-selected" id="del-selected" hidden>Hapus yang dipilih</button></div>' +
-      '<div class="table-wrap"><table><thead><tr><th style="width:36px"><input type="checkbox" id="sel-all" aria-label="Pilih semua"></th><th></th><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+      '<div class="table-wrap"><table class="tbl-cards tbl-products"><thead><tr><th style="width:36px"><input type="checkbox" id="sel-all" aria-label="Pilih semua"></th><th></th><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>";
 
     var pq = App.$("#p-q");
     pq.addEventListener("input", function () {
@@ -414,8 +414,8 @@
 
   function sizeRowHtml(label, harga) {
     return (
-      '<div class="size-row"><input type="text" placeholder="mis. Sedang (20 x 20 cm)" value="' + esc(label || "") + '" data-size-label>' +
-      '<input type="number" min="0" step="500" placeholder="Harga (Rp)" value="' + (harga === undefined ? "" : harga) + '" data-size-price>' +
+      '<div class="size-row"><input type="text" placeholder="Masukkan ukuran, mis. Sedang (20 x 20 cm)" value="' + esc(label || "") + '" data-size-label>' +
+      '<input type="number" min="0" step="500" placeholder="Masukkan harga (Rp)" value="' + (harga === undefined ? "" : harga) + '" data-size-price>' +
       '<button type="button" data-act="del-size" aria-label="Hapus ukuran">&times;</button></div>'
     );
   }
@@ -432,15 +432,15 @@
       '<div class="modal__head"><h2>' + (p ? "Edit Produk" : "Tambah Produk") + "</h2>" +
       '<button type="button" class="modal__x" data-act="close" aria-label="Tutup">&times;</button></div>' +
       '<form id="product-form" novalidate data-slug="' + esc(slug || "") + '">' +
-      '<label class="a-field"><span>Nama produk *</span><input type="text" name="name" value="' + esc(p ? p.name : "") + '" required></label>' +
+      '<label class="a-field"><span>Nama produk *</span><input type="text" name="name" placeholder="Masukkan nama produk, mis. Papan Nama Akrilik" value="' + esc(p ? p.name : "") + '" required></label>' +
       '<div class="a-grid2">' +
       '<label class="a-field"><span>Kategori *</span><select name="category" id="pf-cat">' +
       cats.map(function (c) { return '<option value="' + esc(c) + '"' + (p && p.category === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
       '<option value="__baru">+ Kategori baru...</option></select></label>' +
-      '<label class="a-field"><span>Stok *</span><input type="number" name="stok" min="0" value="' + (p ? p.stok : 10) + '" required></label>' +
+      '<label class="a-field"><span>Stok *</span><input type="number" name="stok" placeholder="Masukkan jumlah stok" min="0" value="' + (p ? p.stok : 10) + '" required></label>' +
       "</div>" +
-      '<label class="a-field" id="pf-newcat-wrap" hidden><span>Nama kategori baru</span><input type="text" name="newcat"></label>' +
-      '<label class="a-field"><span>Deskripsi</span><textarea name="description" rows="2">' + esc(p ? p.description : "") + "</textarea></label>" +
+      '<label class="a-field" id="pf-newcat-wrap" hidden><span>Nama kategori baru</span><input type="text" name="newcat" placeholder="Masukkan nama kategori baru"></label>' +
+      '<label class="a-field"><span>Deskripsi</span><textarea name="description" rows="2" placeholder="Masukkan deskripsi singkat produk">' + esc(p ? p.description : "") + "</textarea></label>" +
       '<label class="a-field"><span>Spesifikasi (satu baris satu poin)</span><textarea name="specs" rows="3" placeholder="Bahan: akrilik 3 mm&#10;Warna: bebas">' + esc(p ? p.specs.join("\n") : "") + "</textarea></label>" +
       '<div class="a-field"><span>Foto produk</span><div class="photo-edit">' +
       '<img id="pf-preview" src="' + (p ? esc(App.productImage(p)) : "images/logo.png") + '" alt="" onerror="this.onerror=null;this.src=\'images/logo.png\'">' +
@@ -548,9 +548,9 @@
       '<div class="note-box"><b>Penting:</b> data (produk, stok, pesanan, foto/video) tersimpan di browser perangkat ini. ' +
       "Pelanggan dan admin harus memakai browser yang sama agar data tersambung. Untuk dipakai di banyak perangkat, website perlu dihubungkan ke server/database. Lakukan <b>Cadangkan data</b> secara rutin.</div>" +
       '<div class="a-card"><h3>Ganti password admin</h3><form id="pw-form" novalidate style="max-width:420px">' +
-      '<label class="a-field"><span>Password lama</span><input type="password" name="old" autocomplete="current-password"></label>' +
-      '<label class="a-field"><span>Password baru (min. 6 karakter)</span><input type="password" name="new1" autocomplete="new-password"></label>' +
-      '<label class="a-field"><span>Ulangi password baru</span><input type="password" name="new2" autocomplete="new-password"></label>' +
+      '<label class="a-field"><span>Password lama</span><input type="password" name="old" placeholder="Masukkan password lama" autocomplete="current-password"></label>' +
+      '<label class="a-field"><span>Password baru (min. 6 karakter)</span><input type="password" name="new1" placeholder="Minimal 6 karakter" autocomplete="new-password"></label>' +
+      '<label class="a-field"><span>Ulangi password baru</span><input type="password" name="new2" placeholder="Ulangi password baru" autocomplete="new-password"></label>' +
       '<p class="err" id="pw-err" hidden></p><button type="submit" class="a-btn a-btn--primary">Simpan Password</button></form></div>' +
       '<div class="a-card"><h3>Cadangan data</h3><p class="a-sub" style="margin-bottom:12px">Berkas cadangan berisi produk (termasuk foto) dan pesanan. Foto/video referensi pelanggan tidak ikut dicadangkan.</p>' +
       '<div class="row-actions"><button type="button" class="a-btn" data-act="export">Cadangkan data (unduh)</button>' +

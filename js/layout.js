@@ -46,7 +46,7 @@
     "    <span>" + SITE.nama + "</span>" +
     "  </a>" +
     '  <form class="search" action="produk.html" method="get">' +
-    '    <input name="q" type="search" placeholder="Cari produk..." aria-label="Cari produk">' +
+    '    <input name="q" type="search" placeholder="Cari produk akrilik..." aria-label="Cari produk">' +
     '    <button type="submit" aria-label="Cari">&#8981;</button>' +
     "  </form>" +
     '  <a class="btn btn--small header__wa" data-wa href="#">' + App.icon("whatsapp") + " Konsultasi WhatsApp</a>" +
@@ -126,7 +126,7 @@
   }
   document.body.insertAdjacentHTML(
     "beforeend",
-    '<a class="whatsapp-float" data-wa href="#">' + App.icon("whatsapp") + "WhatsApp</a>"
+    '<a class="whatsapp-float" data-wa href="#" aria-label="Chat WhatsApp">' + App.icon("whatsapp") + '<span class="wa-text">WhatsApp</span></a>'
   );
 
   // ---------- Keranjang & akun (login / keluar) ----------
