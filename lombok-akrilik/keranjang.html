@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keranjang | Lombok Akrilik</title>
+    <link rel="icon" href="images/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <header id="site-header" class="site-header"></header>
+
+    <main class="container">
+      <div class="page-head">
+        <div class="breadcrumb"><a href="index.html">Beranda</a> / Keranjang</div>
+        <h1>Keranjang</h1>
+        <p style="color: var(--muted)">Periksa pesananmu, lalu checkout untuk membayar semua produk sekaligus.</p>
+      </div>
+
+      <div id="notice"></div>
+
+      <div id="cart-empty" class="panel empty-box" hidden>
+        <p>Keranjang masih kosong.</p>
+        <a class="btn btn--small" href="pesan.html">Buat Pesanan</a>
+      </div>
+
+      <div class="order-layout" id="cart-wrap" hidden>
+        <section class="panel">
+          <h3>Item Pesanan</h3>
+          <div id="cart-items"></div>
+          <a class="link-accent" href="pesan.html">+ Tambah produk lain</a>
+        </section>
+
+        <aside class="panel aside">
+          <h3>Ringkasan</h3>
+          <div class="sum">
+            <div><span>Jumlah barang</span><b id="s-count">0</b></div>
+            <div class="sum__total"><span>Total bayar</span><b id="s-total">Rp 0</b></div>
+          </div>
+
+          <div id="login-need" class="alert" hidden>
+            Untuk checkout, kamu perlu masuk dulu agar pesananmu tercatat di akun.
+            <div class="actions" style="margin-top: 10px">
+              <a class="btn btn--small" id="login-link" href="login.html?next=keranjang.html">Masuk / Daftar</a>
+            </div>
+          </div>
+
+          <form class="form" id="checkout-form" novalidate hidden>
+            <h3>Data Pemesan</h3>
+            <label class="field">
+              <span>Nama *</span>
+              <input type="text" name="nama" autocomplete="name" required />
+            </label>
+            <label class="field">
+              <span>No. WhatsApp *</span>
+              <input type="tel" name="wa" autocomplete="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required />
+            </label>
+            <label class="field">
+              <span>Pengambilan *</span>
+              <select name="pengambilan" required>
+                <option>Ambil di toko</option>
+                <option>Kirim ke alamat</option>
+              </select>
+            </label>
+            <label class="field" id="f-alamat-wrap" hidden>
+              <span>Alamat pengiriman</span>
+              <textarea name="alamat" rows="2"></textarea>
+            </label>
+
+            <h3>Pembayaran</h3>
+            <div class="method-grid" id="pay-picker" role="radiogroup" aria-label="Metode pembayaran"></div>
+            <div id="pay-detail"></div>
+
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+            <button class="btn" type="submit" style="width: 100%">Checkout &rarr;</button>
+            <p class="note">Setelah checkout kamu mendapat kode pesanan. Transfer sesuai total, lalu kirim bukti via WhatsApp. Admin menandai status pembayaran di sistem.</p>
+          </form>
+        </aside>
+      </div>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/keranjang.js"></script>
+  </body>
+</html>

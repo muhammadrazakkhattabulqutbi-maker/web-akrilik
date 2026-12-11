@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Masuk Admin | Lombok Akrilik</title>
+    <link rel="icon" href="images/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+
+  <body class="admin adm-login">
+    <main class="adm-login__wrap">
+      <section class="adm-login__card">
+        <img src="images/logo.png" alt="Logo Lombok Akrilik" class="adm-login__logo" />
+        <h1>Panel Admin</h1>
+        <p class="adm-login__sub">Khusus pengelola. Kelola produk, stok, dan pesanan Lombok Akrilik.</p>
+
+        <p class="adm-login__err" id="form-error" role="alert" hidden></p>
+
+        <form id="form-admin" novalidate>
+          <label class="a-field">
+            <span>Username</span>
+            <input type="text" name="id" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus />
+          </label>
+          <label class="a-field">
+            <span>Password</span>
+            <input type="password" name="password" autocomplete="current-password" required />
+          </label>
+          <label class="adm-login__remember"><input type="checkbox" name="remember" checked /> Ingat saya (tetap masuk 30 hari)</label>
+          <button type="submit" class="a-btn a-btn--primary adm-login__btn">Masuk ke Dashboard</button>
+        </form>
+
+        <a class="adm-login__back" href="index.html">&larr; Kembali ke website</a>
+      </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin-login.js"></script>
+  </body>
+</html>
