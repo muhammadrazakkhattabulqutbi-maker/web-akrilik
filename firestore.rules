@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /products/{id} { allow read, write: if true; }
+    match /orders/{id}   { allow read, write: if true; }
+    match /media/{id}    { allow get, create, delete: if true; allow list: if false; }
+    // Akun pelanggan: boleh dicek satu per satu, tidak boleh didaftar semua
+    match /users/{id}    { allow get, create: if true; allow list, update, delete: if false; }
+  }
+}

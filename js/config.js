@@ -30,6 +30,22 @@ window.SITE = {
   admin: { username: "Razak", password: "razak663377" },
 
   /**
+   * ONGKIR & COD (Bayar di Tempat)
+   * Ongkir dihitung dari BERAT total pesanan, dibulatkan ke atas per kg:
+   *   ongkir = jumlah kg x tarifPerKg, minimal "minimal".
+   * Berat tiap produk (gram per pcs) diisi admin di form produk; bila kosong
+   * dipakai beratDefaultGram. COD hanya untuk pengiriman ke alamat.
+   * Ambil di toko: tanpa ongkir.
+   */
+  ongkir: {
+    tarifPerKg: 10000,
+    minimal: 10000,
+    beratDefaultGram: 500,
+    cod: true,
+    catatanCod: "Bayar tunai ke kurir saat barang diterima. Pastikan ada yang menerima dan menyiapkan uang pas.",
+  },
+
+  /**
    * METODE PEMBAYARAN (tampil di halaman Pembayaran, form pesan, dan footer)
    * Isi "atasNama" dengan nama pemilik rekening / e-wallet (kosong = tidak ditampilkan).
    */

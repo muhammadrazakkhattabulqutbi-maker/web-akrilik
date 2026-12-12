@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Keranjang | Lombok Akrilik</title>
     <link rel="icon" href="images/favicon.png" />
-    <link rel="stylesheet" href="css/style.css?v=6" />
+    <link rel="stylesheet" href="css/style.css" />
   </head>
 
   <body>
@@ -36,6 +36,8 @@
           <h3>Ringkasan</h3>
           <div class="sum">
             <div><span>Jumlah barang</span><b id="s-count">0</b></div>
+            <div><span>Subtotal produk</span><b id="s-sub">Rp 0</b></div>
+            <div id="s-ship-row" hidden><span id="s-ship-label">Ongkir</span><b id="s-ship">Rp 0</b></div>
             <div class="sum__total"><span>Total bayar</span><b id="s-total">Rp 0</b></div>
           </div>
 
@@ -50,7 +52,7 @@
             <h3>Data Pemesan</h3>
             <label class="field">
               <span>Nama *</span>
-              <input type="text" name="nama" placeholder="Masukkan nama lengkap" autocomplete="name" required />
+              <input type="text" name="nama" autocomplete="name" required />
             </label>
             <label class="field">
               <span>No. WhatsApp *</span>
@@ -65,7 +67,7 @@
             </label>
             <label class="field" id="f-alamat-wrap" hidden>
               <span>Alamat pengiriman</span>
-              <textarea name="alamat" rows="2" placeholder="Masukkan alamat lengkap pengiriman"></textarea>
+              <textarea name="alamat" rows="2"></textarea>
             </label>
 
             <h3>Pembayaran</h3>
@@ -74,7 +76,7 @@
 
             <p class="form-error" id="form-error" role="alert" hidden></p>
             <button class="btn" type="submit" style="width: 100%">Checkout &rarr;</button>
-            <p class="note">Setelah checkout kamu mendapat kode pesanan. Transfer sesuai total, lalu kirim bukti via WhatsApp. Admin menandai status pembayaran di sistem.</p>
+            <p class="note">Setelah checkout kamu mendapat kode pesanan. Transfer sesuai total lalu kirim bukti via WhatsApp, atau pilih COD (khusus kirim ke alamat) dan bayar tunai saat barang sampai. Admin menandai status pembayaran di sistem.</p>
           </form>
         </aside>
       </div>
@@ -82,17 +84,20 @@
 
     <footer id="site-footer" class="site-footer"></footer>
 
-    <script src="js/config.js?v=5"></script>
-    <script src="js/products.js?v=5"></script>
-    <script src="js/store.js?v=5"></script>
-    <script src="js/utils.js?v=5"></script>
-    <script src="js/auth.js?v=5"></script>
-    <script src="js/media.js?v=5"></script>
-    <script src="js/cart.js?v=5"></script>
-    <script src="js/layout.js?v=6"></script>
-    <script src="js/payment.js?v=5"></script>
-    <script src="js/orders.js?v=5"></script>
-    <script src="js/keranjang.js?v=5"></script>
-    <script src="js/inputs.js?v=5"></script>
+    <script src="js/config.js"></script>
+    <script src="js/products.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/cloud.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/keranjang.js"></script>
   </body>
 </html>

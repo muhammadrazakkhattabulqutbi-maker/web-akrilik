@@ -47,8 +47,9 @@
   if (!now) {
     Auth.getSavedCredential().then(function (c) {
       if (!c || Auth.current()) return;
-      var res = Auth.login(c.id, c.password, true);
-      if (res.ok) finish(c.id, c.password, false, res.role);
+      Promise.resolve(Auth.login(c.id, c.password, true)).then(function (res) {
+        if (res.ok) finish(c.id, c.password, false, res.role);
+      });
     });
   }
 
@@ -56,17 +57,19 @@
     e.preventDefault();
     err.hidden = true;
     var id = formMasuk.elements.id.value, pw = formMasuk.elements.password.value, remember = formMasuk.elements.remember.checked;
-    var res = Auth.login(id, pw, remember);
-    if (!res.ok) return showError(res.message);
-    finish(id, pw, remember, res.role);
+    Promise.resolve(Auth.login(id, pw, remember)).then(function (res) {
+      if (!res.ok) return showError(res.message);
+      finish(id, pw, remember, res.role);
+    });
   });
 
   formDaftar.addEventListener("submit", function (e) {
     e.preventDefault();
     err.hidden = true;
     var f = formDaftar.elements;
-    var res = Auth.register({ nama: f.nama.value, wa: f.wa.value, password: f.password.value, password2: f.password2.value });
-    if (!res.ok) return showError(res.message);
-    finish(f.wa.value, f.password.value, true, res.role);
+    Promise.resolve(Auth.register({ nama: f.nama.value, wa: f.wa.value, password: f.password.value, password2: f.password2.value })).then(function (res) {
+      if (!res.ok) return showError(res.message);
+      finish(f.wa.value, f.password.value, true, res.role);
+    });
   });
 })();

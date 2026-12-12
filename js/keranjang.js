@@ -56,7 +56,22 @@
     }).join("");
 
     App.$("#s-count").textContent = Cart.count();
-    App.$("#s-total").textContent = App.rupiah(Cart.total());
+    renderTotals();
+  }
+
+  function isKirim() {
+    return form.elements.pengambilan.value === "Kirim ke alamat";
+  }
+
+  /** Subtotal, ongkir (sesuai berat) dan total bayar */
+  function renderTotals() {
+    var ship = App.orders.shipping(Cart.items(), isKirim());
+    var row = App.$("#s-ship-row");
+    row.hidden = !isKirim();
+    App.$("#s-ship-label").textContent = "Ongkir (" + (ship.gram / 1000).toFixed(1).replace(".", ",") + " kg → " + ship.kg + " kg)";
+    App.$("#s-sub").textContent = App.rupiah(Cart.total());
+    App.$("#s-ship").textContent = App.rupiah(ship.ongkir);
+    App.$("#s-total").textContent = App.rupiah(Cart.total() + ship.ongkir);
   }
 
   listEl.addEventListener("click", function (e) {
@@ -99,11 +114,14 @@
     form.elements.wa.value = session.wa || "";
   }
 
-  App.renderMethodPicker(App.$("#pay-picker"), App.$("#pay-detail"));
+  App.renderMethodPicker(App.$("#pay-picker"), App.$("#pay-detail"), false);
 
   var pick = form.elements.pengambilan;
   pick.addEventListener("change", function () {
-    App.$("#f-alamat-wrap").hidden = pick.value !== "Kirim ke alamat";
+    App.$("#f-alamat-wrap").hidden = !isKirim();
+    // COD hanya tersedia untuk pengiriman ke alamat
+    App.renderMethodPicker(App.$("#pay-picker"), App.$("#pay-detail"), isKirim());
+    renderTotals();
   });
 
   function showError(msg) {
@@ -140,19 +158,24 @@
       finalItems.push({ slug: p.slug, nama: p.name, ukuran: it.ukuran, harga: unit, jumlah: it.jumlah, catatan: it.catatan || "", media: it.media || [] });
     }
 
-    var total = finalItems.reduce(function (sum, x) { return sum + x.harga * x.jumlah; }, 0);
+    var subtotal = finalItems.reduce(function (sum, x) { return sum + x.harga * x.jumlah; }, 0);
+    var ship = App.orders.shipping(finalItems, isKirim());
+    var total = subtotal + ship.ongkir;
     var order = {
       kode: App.orders.newCode(),
       userId: user.id,
       tanggal: new Date().toISOString(),
       items: finalItems,
+      subtotal: subtotal,
+      ongkir: ship.ongkir,
+      beratGram: ship.gram,
       total: total,
       nama: f.nama.value.trim(),
       wa: phone,
       pengambilan: f.pengambilan.value === "Kirim ke alamat" ? "Kirim ke alamat: " + f.alamat.value.trim() : "Ambil di toko",
       metode: App.selectedMethod(form),
       bayar: "belum",
-      status: "menunggu_bayar",
+      status: App.orders.isCod(App.selectedMethod(form)) ? "diterima" : "menunggu_bayar",
       catatan: "",
       update: new Date().toISOString().slice(0, 10),
       tglBayar: "",

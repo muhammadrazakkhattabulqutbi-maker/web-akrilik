@@ -46,17 +46,13 @@
     "    <span>" + SITE.nama + "</span>" +
     "  </a>" +
     '  <form class="search" action="produk.html" method="get">' +
-    '    <input name="q" type="search" placeholder="Cari produk akrilik..." aria-label="Cari produk">' +
+    '    <input name="q" type="search" placeholder="Cari produk..." aria-label="Cari produk">' +
     '    <button type="submit" aria-label="Cari">&#8981;</button>' +
     "  </form>" +
     '  <a class="btn btn--small header__wa" data-wa href="#">' + App.icon("whatsapp") + " Konsultasi WhatsApp</a>" +
     menuHTML +
-    '  <button type="button" class="burger" id="burger-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Buka menu">' +
-    '    <span class="burger__lines" aria-hidden="true"><i></i><i></i><i></i></span>' +
-    '    <b class="cart-count burger__count" data-cart-count hidden>0</b>' +
-    "  </button>" +
     "</div>" +
-    '<div class="catbar" id="site-nav"><div class="container"><nav class="catbar__nav">' +
+    '<div class="catbar"><div class="container"><nav class="catbar__nav">' +
     '  <a href="index.html">Beranda</a>' +
     '  <a href="pesan.html">Pesan Sekarang</a>' +
     '  <a href="pesanan.html">Pesanan Saya</a>' +
@@ -130,7 +126,7 @@
   }
   document.body.insertAdjacentHTML(
     "beforeend",
-    '<a class="whatsapp-float" data-wa href="#" aria-label="Chat WhatsApp">' + App.icon("whatsapp") + '<span class="wa-text">WhatsApp</span></a>'
+    '<a class="whatsapp-float" data-wa href="#">' + App.icon("whatsapp") + "WhatsApp</a>"
   );
 
   // ---------- Keranjang & akun (login / keluar) ----------
@@ -163,56 +159,17 @@
   window.addEventListener("cart:change", renderAccount);
   window.addEventListener("storage", renderAccount);
 
-  // ---------- Menu hamburger (HP & tablet): semua menu utama jadi satu tombol ----------
-  var burger = App.$("#burger-btn");
-  var siteNav = App.$("#site-nav");
-  var setBurger = function (open) {
-    if (!burger || !siteNav) return;
-    header.classList.toggle("nav-open", open);
-    burger.setAttribute("aria-expanded", open ? "true" : "false");
-    burger.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
-  };
-  if (burger && siteNav) {
-    burger.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var open = !header.classList.contains("nav-open");
-      if (open && typeof closeProductMenu === "function") closeProductMenu();
-      setBurger(open);
-    });
-    // Tutup saat salah satu menu diklik (kecuali "Keluar" yang punya aksi sendiri tetap ikut tertutup)
-    siteNav.addEventListener("click", function (e) {
-      if (e.target.closest("a")) setBurger(false);
-    });
-    document.addEventListener("click", function (e) {
-      if (header.classList.contains("nav-open") && !header.contains(e.target)) setBurger(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && header.classList.contains("nav-open")) {
-        setBurger(false);
-        burger.focus();
-      }
-    });
-    window.addEventListener("resize", function () {
-      if (window.innerWidth > 900) setBurger(false);
-    });
-  }
-
   // ---------- Buka / tutup menu Semua Produk ----------
   var menuBtn = App.$("#menu-btn");
   var menuPanel = App.$("#menu-panel");
-  var closeProductMenu = null;
   if (menuBtn && menuPanel) {
     var setMenu = function (open) {
       menuPanel.hidden = !open;
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
       menuBtn.classList.toggle("is-open", open);
     };
-    closeProductMenu = function () {
-      setMenu(false);
-    };
     menuBtn.addEventListener("click", function (e) {
       e.stopPropagation();
-      if (menuPanel.hidden) setBurger(false);
       setMenu(menuPanel.hidden);
     });
     document.addEventListener("click", function (e) {

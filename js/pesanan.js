@@ -67,7 +67,9 @@
           "</td><td>" + esc(i.ukuran) + "</td><td>" + i.jumlah + "</td><td>" + App.rupiah(i.harga * i.jumlah) + "</td></tr>"
         );
       }).join("") +
-      '</tbody><tfoot><tr><td colspan="3">Total</td><td>' + App.rupiah(order.total) + "</td></tr></tfoot></table></div>"
+      '</tbody><tfoot>' +
+      (order.ongkir ? '<tr><td colspan="3">Ongkir (' + (order.beratGram / 1000).toFixed(1) + " kg)</td><td>" + App.rupiah(order.ongkir) + "</td></tr>" : "") +
+      '<tr><td colspan="3">Total</td><td>' + App.rupiah(order.total) + "</td></tr></tfoot></table></div>"
     );
   }
 
@@ -132,7 +134,7 @@
       timeline(order.status) +
       '<div class="actions">' +
       (isNew ? '<a class="btn btn--wa" target="_blank" rel="noopener" href="' + waDetail + '">' + App.icon("whatsapp") + " Kirim Pesanan ke WhatsApp</a>" : "") +
-      (unpaid ? '<a class="btn" target="_blank" rel="noopener" href="' + waPay + '">Konfirmasi Pembayaran</a>' : "") +
+      (unpaid && !App.orders.isCod(order.metode) ? '<a class="btn" target="_blank" rel="noopener" href="' + waPay + '">Konfirmasi Pembayaran</a>' : "") +
       (canReceipt ? '<button type="button" class="btn btn--dark" id="dl-receipt">&#8681; Unduh Struk</button>' : "") +
       '<a class="btn btn--outline" target="_blank" rel="noopener" href="' + waStatus + '">Tanya Status</a>' +
       (canCancel(order) ? '<button type="button" class="btn btn--danger" id="cancel-open">Batalkan Pesanan</button>' : "") +
@@ -144,7 +146,10 @@
       (!canReceipt && order.status !== "dibatalkan" ? '<p class="note">Struk pembayaran bisa diunduh setelah admin menandai pembayaran sudah diterima.</p>' : "") +
       "</section>";
 
-    if (unpaid && order.metode) {
+    if (unpaid && App.orders.isCod(order.metode)) {
+      html +=
+        '<section class="panel"><h3>Bayar di tempat (COD)</h3><p>Siapkan uang tunai <b>' + App.rupiah(order.total) + "</b> untuk kurir saat barang diterima. Admin akan menghubungi lewat WhatsApp untuk konfirmasi alamat.</p></section>";
+    } else if (unpaid && order.metode) {
       html +=
         '<section class="panel"><h3>Transfer ' + App.rupiah(order.total) + " ke " + esc(order.metode) + "</h3>" + App.methodDetail(order.metode) +
         '<p class="note">Setelah transfer, kirim bukti pembayaran lewat tombol Konfirmasi Pembayaran di atas.</p></section>';

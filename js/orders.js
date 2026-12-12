@@ -60,6 +60,23 @@
     return Store.orders().filter(function (o) { return o.userId === s.id; });
   }
 
+  /** Berat (gram) & ongkir dari daftar item. kirim=false -> ongkir 0 (ambil di toko) */
+  function shipping(items, kirim) {
+    var cfg = window.SITE.ongkir || {};
+    var gram = 0;
+    (items || []).forEach(function (i) {
+      var p = Store.getProduct(i.slug);
+      var w = Number(p && p.berat) > 0 ? Number(p.berat) : cfg.beratDefaultGram || 500;
+      gram += w * (i.jumlah || 1);
+    });
+    var kg = Math.max(1, Math.ceil(gram / 1000));
+    return { gram: gram, kg: kg, ongkir: kirim ? Math.max(cfg.minimal || 0, kg * (cfg.tarifPerKg || 0)) : 0 };
+  }
+
+  function isCod(metode) {
+    return String(metode || "").indexOf("COD") === 0;
+  }
+
   /** Ringkasan produk satu baris: "Neon Box (Sedang) x2, Cutting Akrilik x1" */
   function summary(o) {
     return (o.items || []).map(function (i) { return i.nama + " × " + i.jumlah; }).join(", ");
@@ -73,7 +90,8 @@
       if (i.catatan) lines.push("   Catatan: " + i.catatan);
       if (i.media && i.media.length) lines.push("   Foto/video referensi: " + i.media.length + " file (akan saya kirim di chat ini)");
     });
-    lines.push("", "Total: " + App.rupiah(o.total));
+    if (o.ongkir) lines.push("", "Ongkir (" + (o.beratGram / 1000).toFixed(1) + " kg): " + App.rupiah(o.ongkir));
+    lines.push(o.ongkir ? "" : "", "Total: " + App.rupiah(o.total) + (isCod(o.metode) ? " (bayar di tempat saat barang diterima)" : ""));
     lines.push("Pengambilan: " + (o.pengambilan || "-"));
     lines.push("Metode pembayaran: " + (o.metode || "-"));
     lines.push("Nama: " + o.nama);
@@ -83,5 +101,5 @@
 
   App.STEPS = STEPS;
   App.stepIndex = stepIndex;
-  App.orders = { newCode: newCode, normalize: normalize, resolve: resolve, add: add, mine: mine, summary: summary, message: orderMessage };
+  App.orders = { newCode: newCode, normalize: normalize, resolve: resolve, add: add, mine: mine, summary: summary, message: orderMessage, shipping: shipping, isCod: isCod };
 })();

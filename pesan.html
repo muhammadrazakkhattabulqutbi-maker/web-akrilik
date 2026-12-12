@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Buat Pesanan | Lombok Akrilik</title>
     <link rel="icon" href="images/favicon.png" />
-    <link rel="stylesheet" href="css/style.css?v=6" />
+    <link rel="stylesheet" href="css/style.css" />
   </head>
 
   <body>
@@ -40,7 +40,7 @@
               <span>Jumlah *</span>
               <div class="qty">
                 <button type="button" id="qty-minus" aria-label="Kurangi">&minus;</button>
-                <input type="number" name="jumlah" id="f-jumlah" placeholder="Masukkan jumlah" min="1" value="1" inputmode="numeric" required />
+                <input type="number" name="jumlah" id="f-jumlah" min="1" value="1" inputmode="numeric" required />
                 <button type="button" id="qty-plus" aria-label="Tambah">+</button>
               </div>
               <small class="hint" id="stock-hint"></small>
@@ -91,15 +91,18 @@
 
     <footer id="site-footer" class="site-footer"></footer>
 
-    <script src="js/config.js?v=5"></script>
-    <script src="js/products.js?v=5"></script>
-    <script src="js/store.js?v=5"></script>
-    <script src="js/utils.js?v=5"></script>
-    <script src="js/auth.js?v=5"></script>
-    <script src="js/media.js?v=5"></script>
-    <script src="js/cart.js?v=5"></script>
-    <script src="js/layout.js?v=6"></script>
-    <script src="js/pesan.js?v=5"></script>
-    <script src="js/inputs.js?v=5"></script>
+    <script src="js/config.js"></script>
+    <script src="js/products.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/cloud.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/pesan.js"></script>
   </body>
 </html>

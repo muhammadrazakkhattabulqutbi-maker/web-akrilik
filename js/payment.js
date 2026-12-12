@@ -28,6 +28,11 @@
       })
     );
 
+  var COD = "COD (Bayar di Tempat)";
+  var codOn = !!(window.SITE.ongkir && window.SITE.ongkir.cod);
+  COLORS[COD] = "#198754";
+  if (codOn) LIST.push({ nama: COD, label: "", nomor: "" });
+
   function find(name) {
     return LIST.filter(function (m) { return m.nama === name; })[0] || null;
   }
@@ -40,6 +45,9 @@
   function detailHTML(name) {
     var m = find(name);
     if (!m) return "";
+    if (m.nama === COD) {
+      return '<div class="pay-card">' + badge(m.nama) + '<p class="pay-holder">' + App.esc(window.SITE.ongkir.catatanCod || "") + "</p></div>";
+    }
     return (
       '<div class="pay-card">' + badge(m.nama) +
       '<div class="pay-row"><div><small>' + m.label + "</small><b>" + m.nomor + "</b></div>" +
@@ -50,8 +58,9 @@
   }
 
   /** Pilihan metode (radio) + detail metode terpilih, langsung di form pesanan */
-  function renderMethodPicker(pickerEl, detailEl) {
-    pickerEl.innerHTML = LIST.map(function (m, i) {
+  function renderMethodPicker(pickerEl, detailEl, allowCod) {
+    var shown = LIST.filter(function (m) { return m.nama !== COD || allowCod !== false; });
+    pickerEl.innerHTML = shown.map(function (m, i) {
       return (
         '<label class="method"><input type="radio" name="metode" value="' + App.esc(m.nama) + '"' + (i === 0 ? " checked" : "") + ">" +
         '<span class="method__box"><i style="background:' + (COLORS[m.nama] || "#444") + '"></i>' + App.esc(m.nama) + "</span></label>"
@@ -62,7 +71,10 @@
       var chosen = pickerEl.querySelector("input:checked");
       detailEl.innerHTML = chosen ? detailHTML(chosen.value) : "";
     }
-    pickerEl.addEventListener("change", show);
+    if (!pickerEl.__bound) {
+      pickerEl.addEventListener("change", show);
+      pickerEl.__bound = true;
+    }
     show();
   }
 

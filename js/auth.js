@@ -60,15 +60,31 @@
   }
 
   /** Login pelanggan (login.html). Akun admin TIDAK bisa masuk lewat sini. */
-  function login(id, password, remember) {
-    var key = cleanId(id);
-    if (!key || !password) return { ok: false, message: "Isi No. WhatsApp dan password." };
-
-    var user = Store.users().filter(function (u) { return u.login === key; })[0];
+  function checkLogin(user, password, remember) {
     if (!user) return { ok: false, message: "Akun belum terdaftar. Silakan daftar dulu." };
     if (user.hash !== Store.hash(password)) return { ok: false, message: "Password salah." };
     saveSession({ id: user.id, role: "customer", nama: user.nama, wa: user.wa }, remember !== false);
     return { ok: true, role: "customer" };
+  }
+
+  /** Mode online: hasil berupa Promise (akun dicek di database). Mode lokal: objek biasa. */
+  function login(id, password, remember) {
+    var key = cleanId(id);
+    if (!key || !password) return { ok: false, message: "Isi No. WhatsApp dan password." };
+
+    if (window.Cloud && window.Cloud.enabled) {
+      return window.Cloud.getUser(key).then(function (user) {
+        if (user) {
+          var list = Store.users().filter(function (u) { return u.login !== key; });
+          list.push(user);
+          Store.saveUsers(list);
+        }
+        return checkLogin(user, password, remember);
+      }).catch(function () {
+        return { ok: false, message: "Tidak bisa terhubung ke server. Periksa internet lalu coba lagi." };
+      });
+    }
+    return checkLogin(Store.users().filter(function (u) { return u.login === key; })[0], password, remember);
   }
 
   var LOCK_KEY = "la-admin-lock";
@@ -103,11 +119,22 @@
     if (data.password !== data.password2) return { ok: false, message: "Konfirmasi password tidak sama." };
     if (key === cleanId(adminRecord().username)) return { ok: false, message: "Nomor ini tidak bisa dipakai." };
 
+    var user = { id: Store.uid("u"), nama: nama, wa: wa, login: key, hash: Store.hash(data.password), dibuat: new Date().toISOString() };
+
+    if (window.Cloud && window.Cloud.enabled) {
+      return window.Cloud.createUser(user).then(function (created) {
+        if (!created) return { ok: false, message: "Nomor ini sudah terdaftar. Silakan masuk." };
+        saveSession({ id: user.id, role: "customer", nama: user.nama, wa: user.wa }, true);
+        return { ok: true, role: "customer" };
+      }).catch(function () {
+        return { ok: false, message: "Tidak bisa terhubung ke server. Periksa internet lalu coba lagi." };
+      });
+    }
+
     var list = Store.users();
     if (list.some(function (u) { return u.login === key; })) {
       return { ok: false, message: "Nomor ini sudah terdaftar. Silakan masuk." };
     }
-    var user = { id: Store.uid("u"), nama: nama, wa: wa, login: key, hash: Store.hash(data.password), dibuat: new Date().toISOString() };
     list.push(user);
     if (!Store.saveUsers(list)) return { ok: false, message: "Data tidak bisa disimpan di browser ini." };
     saveSession({ id: user.id, role: "customer", nama: user.nama, wa: user.wa }, true);
@@ -190,4 +217,7 @@
     lastId: lastId,
     requireAdmin: requireAdmin,
   };
+
+  // Mulai sinkronisasi online (bila firebase-config.js sudah diisi)
+  Store.startSync(current());
 })();

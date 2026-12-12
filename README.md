@@ -19,15 +19,17 @@ lombok-akrilik/
 ├── login.html        Masuk / daftar (khusus pelanggan)
 ├── admin-login.html  Masuk khusus admin → hanya menuju admin.html
 ├── admin.html        Dashboard Admin (hanya setelah login admin)
+├── firestore.rules   Aturan database (tempel di Firebase Console)
 ├── css/
 │   ├── style.css     Gaya website pelanggan (warna di :root)
 │   └── admin.css     Gaya Dashboard Admin
 ├── js/
-│   ├── config.js     Kontak, pembayaran, akun admin awal  ← edit di sini
+│   ├── config.js     Kontak, pembayaran, ongkir/COD, akun admin awal  ← edit di sini
+│   ├── firebase-config.js  Isi config Firebase untuk sinkronisasi online
+│   ├── cloud.js      Koneksi Firestore (aktif bila firebase-config.js diisi)
 │   ├── products.js   Data AWAL kategori, produk, ukuran, harga, stok
 │   ├── store.js      Penyimpanan data (produk, pesanan, akun) di browser
 │   ├── auth.js       Login, daftar, keluar, ganti password admin
-│   ├── inputs.js     Tombol mata password & ikon kolom (otomatis di semua halaman)
 │   ├── media.js      Penyimpanan foto/video referensi (IndexedDB)
 │   ├── cart.js       Keranjang
 │   ├── utils.js, layout.js, payment.js, orders.js, receipt.js
@@ -35,9 +37,6 @@ lombok-akrilik/
 │   └── admin.js      Semua logika Dashboard Admin
 └── images/           Logo, banner, foto produk
 ```
-
-## Tampilan HP, tablet, desktop
-Semua halaman responsif. Di HP menu atas bisa digeser (tepi kanan memudar) dan tombol WhatsApp jadi ikon bulat; di tablet menu dibungkus agar semua terlihat; di dashboard admin, tabel produk dan pesanan otomatis menjadi kartu saat ruang sempit.
 
 ## Alur pelanggan
 1. Pilih produk di `pesan.html`, lalu pilih **ukuran** dan **jumlah**: harga satuan dan total tampil otomatis.
@@ -64,9 +63,31 @@ Username terakhir terisi otomatis, dan browser (Chrome/Edge) menawarkan menyimpa
 - **Warna tema** → `css/style.css`, bagian `:root`
 - **Isi header/footer** → `js/layout.js`
 
-## Batasan penting (website statis tanpa server)
-- Semua data (produk, stok, pesanan, akun, foto/video referensi) disimpan di **browser** lewat localStorage dan IndexedDB. Dashboard Admin dan pelanggan hanya terhubung bila memakai **browser dan perangkat yang sama**. Pesanan dari HP pelanggan **tidak otomatis muncul** di komputer admin.
-- Data hilang bila cache/data situs browser dihapus. Gunakan **Cadangkan data** di Pengaturan secara rutin.
-- Login hanya pagar di sisi browser, **bukan keamanan sungguhan**: orang yang paham bisa membaca isi file JS. Jangan memakai password yang sama dengan akun penting.
-- Untuk dipakai banyak perangkat (pesanan pelanggan masuk ke dashboard admin dari mana saja), website perlu dihubungkan ke server/database (mis. Firebase atau Supabase). Seluruh akses data sudah dipusatkan di `js/store.js`, `js/auth.js`, dan `js/media.js`, jadi penggantian cukup di tiga file itu.
-- Sebagai jalur cadangan, tombol **Kirim Pesanan ke WhatsApp** di Pesanan Saya tetap mengirim rincian pesanan ke WhatsApp toko.
+## COD & ongkir berdasarkan berat
+- Pelanggan memilih **Kirim ke alamat**, lalu metode **COD (Bayar di Tempat)** muncul di daftar pembayaran (tidak muncul untuk Ambil di toko).
+- **Ongkir = jumlah kg (dibulatkan ke atas) x tarif per kg, minimal tarif minimum.** Default: Rp10.000/kg, minimal Rp10.000. Ubah di `js/config.js` bagian `ongkir`.
+- **Berat per pcs (gram)** diisi admin di form Tambah/Edit Produk. Bila kosong dipakai `beratDefaultGram` (500 g). Berat total = berat produk x jumlah, semua item dijumlah.
+- Total bayar = subtotal produk + ongkir. Di keranjang rinciannya tampil langsung; di Pesanan Saya, Dashboard Admin, dan pesan WhatsApp ikut tercantum.
+- Pesanan COD langsung berstatus **Pesanan Diterima**. Setelah barang sampai dan uang diterima, admin menandai **Lunas** di dashboard.
+
+## Aktifkan sinkronisasi online (pesanan HP pelanggan -> dashboard admin HP lain)
+Tanpa langkah ini website berjalan dalam mode lokal. Dengan Firebase (gratis untuk skala toko):
+1. Buka https://console.firebase.google.com, **Add project** (nama bebas).
+2. Menu **Build > Firestore Database > Create database** (pilih lokasi asia-southeast2/Jakarta, mode production).
+3. Tab **Rules**, tempel isi file `firestore.rules` dari folder ini, klik **Publish**.
+4. **Project settings (ikon roda gigi) > General > Your apps > ikon Web (</>)**, daftarkan app, salin `firebaseConfig`.
+5. Tempel nilainya ke `js/firebase-config.js` (apiKey, authDomain, projectId, appId).
+6. Upload seluruh folder ke hosting (Netlify, Vercel, Firebase Hosting, GitHub Pages, dll). Alamat https dari hosting dipakai di semua HP.
+7. Buka `admin-login.html`, masuk sebagai admin **sekali**: produk awal otomatis dikirim ke database.
+
+Setelah aktif: produk, stok, akun pelanggan, dan pesanan tersimpan online. Pesanan baru muncul di dashboard admin di HP mana pun beberapa detik setelah checkout. Perubahan tahap/pembayaran dari admin muncul di Pesanan Saya milik pelanggan.
+
+Hal yang berubah di mode online:
+- Foto referensi disimpan online (otomatis dikecilkan). **Video tidak bisa diunggah**; pelanggan diminta mengirim lewat WhatsApp.
+- Pelanggan hanya melihat pesanannya sendiri; admin melihat semua. Akun pelanggan bisa dipakai masuk dari HP mana pun.
+- Password admin tetap dari `js/config.js`. Fitur ganti password di Pengaturan hanya berlaku di perangkat itu.
+
+## Batasan penting
+- Login admin dan pelanggan adalah pagar di sisi browser, **bukan keamanan sungguhan**. Aturan di `firestore.rules` sengaja longgar karena tanpa Firebase Authentication database tidak bisa membedakan admin dan pelanggan. Artinya orang yang paham teknis bisa membaca/mengubah data pesanan lewat konfigurasi publik. Jangan menyimpan data sensitif, dan pakai password admin yang unik. Untuk keamanan penuh, langkah berikutnya adalah Firebase Authentication + aturan per peran.
+- Mode lokal (tanpa Firebase): semua data di browser perangkat itu saja, hilang bila cache dihapus. Gunakan **Cadangkan data** di Pengaturan.
+- Jalur cadangan: tombol **Kirim Pesanan ke WhatsApp** di Pesanan Saya tetap mengirim rincian pesanan ke WhatsApp toko.

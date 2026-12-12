@@ -20,6 +20,11 @@
     admin: "la-admin",
   };
 
+  var cloud = window.Cloud && window.Cloud.enabled ? window.Cloud : null;
+  // Salinan terakhir data online (id -> JSON), untuk mengirim hanya yang berubah
+  var remote = { products: {}, orders: {} };
+  var ordersReady = !cloud; // pesanan baru dikirim massal setelah data online diterima
+
   var BASE_CATEGORIES = (window.CATEGORIES || []).slice();
 
   function read(key, fallback) {
@@ -42,6 +47,27 @@
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  /** Kirim perubahan daftar ke database online (hanya dokumen yang berubah / dihapus) */
+  function pushDiff(col, idField, list) {
+    if (!cloud) return;
+    var seen = {};
+    list.forEach(function (item) {
+      var id = item[idField];
+      var json = JSON.stringify(item);
+      seen[id] = true;
+      if (remote[col][id] !== json) {
+        remote[col][id] = json;
+        cloud.set(col, id, item);
+      }
+    });
+    Object.keys(remote[col]).forEach(function (id) {
+      if (!seen[id]) {
+        delete remote[col][id];
+        cloud.del(col, id);
+      }
+    });
   }
 
   function slugify(text) {
@@ -87,6 +113,7 @@
   function saveProducts(list) {
     var ok = write(KEY.products, list);
     refresh();
+    pushDiff("products", "slug", list);
     return ok;
   }
 
@@ -156,7 +183,15 @@
   function adjustStock(slug, delta) {
     var p = getProduct(slug);
     if (!p) return;
-    updateProduct(slug, { stok: Math.max(0, p.stok + delta) });
+    var next = Math.max(0, p.stok + delta);
+    var list = products();
+    list.forEach(function (x) { if (x.slug === slug) x.stok = next; });
+    write(KEY.products, list);
+    refresh();
+    if (cloud) {
+      remote.products[slug] = JSON.stringify(list.filter(function (x) { return x.slug === slug; })[0]);
+      cloud.incStock(slug, delta);
+    }
   }
 
   /* ---------------- PESANAN ---------------- */
@@ -167,7 +202,16 @@
   }
 
   function saveOrders(list) {
-    return write(KEY.orders, list);
+    var ok = write(KEY.orders, list);
+    if (ordersReady) pushDiff("orders", "kode", list);
+    return ok;
+  }
+
+  /** Kirim satu pesanan saja ke database online */
+  function pushOrder(order) {
+    if (!cloud || !order) return;
+    remote.orders[order.kode] = JSON.stringify(order);
+    cloud.set("orders", order.kode, order);
   }
 
   function findOrder(code) {
@@ -177,7 +221,9 @@
   function addOrder(order) {
     var list = orders();
     list.unshift(order);
-    return saveOrders(list);
+    var ok = write(KEY.orders, list);
+    pushOrder(order);
+    return ok;
   }
 
   function updateOrder(code, patch) {
@@ -185,7 +231,9 @@
     for (var i = 0; i < list.length; i++) {
       if (list[i].kode === code) {
         Object.keys(patch).forEach(function (k) { list[i][k] = patch[k]; });
-        return saveOrders(list);
+        var ok = write(KEY.orders, list);
+        pushOrder(list[i]);
+        return ok;
       }
     }
     return false;
@@ -200,6 +248,61 @@
 
   function saveUsers(list) {
     return write(KEY.users, list);
+  }
+
+  /* ---------------- SINKRONISASI ONLINE ---------------- */
+
+  var syncStarted = false;
+  var firstProducts = true;
+
+  function notify() {
+    refresh();
+    // Halaman yang sudah punya pendengar "storage" otomatis menggambar ulang
+    try { window.dispatchEvent(new Event("storage")); } catch (e) {}
+  }
+
+  /**
+   * Mulai sinkronisasi (dipanggil sekali oleh js/auth.js di setiap halaman).
+   * Produk: semua orang. Pesanan: admin = semua, pelanggan = miliknya sendiri.
+   */
+  function startSync(session) {
+    if (!cloud || syncStarted) return;
+    syncStarted = true;
+
+    cloud.watch("products", null, null, function (list) {
+      list.forEach(function (p) { remote.products[p.slug] = JSON.stringify(p); });
+      if (!list.length) {
+        // Database masih kosong: admin yang membukanya mengisi dengan data produk saat ini
+        if (session && session.role === "admin") pushDiff("products", "slug", products());
+        return;
+      }
+      var before = JSON.stringify(read(KEY.products, null));
+      write(KEY.products, list);
+      var changed = before !== JSON.stringify(list);
+      notify();
+      // Halaman baca-saja (beranda, produk, detail) dimuat ulang sekali bila isinya berbeda
+      if (firstProducts && changed && /(^|\/)(index\.html|produk\.html|detail\.html)?$/.test(location.pathname)) {
+        try {
+          if (!sessionStorage.getItem("la-synced:" + location.href)) {
+            sessionStorage.setItem("la-synced:" + location.href, "1");
+            location.reload();
+          }
+        } catch (e) {}
+      }
+      firstProducts = false;
+    });
+
+    if (!session) return;
+    var onOrders = function (list) {
+      ordersReady = true;
+      remote.orders = {};
+      list.forEach(function (o) { remote.orders[o.kode] = JSON.stringify(o); });
+      list.sort(function (a, b) { return String(b.tanggal).localeCompare(String(a.tanggal)); });
+      write(KEY.orders, list);
+      notify();
+    };
+    if (session.role === "admin") cloud.watch("orders", null, null, onOrders);
+    else cloud.watch("orders", "userId", session.id, onOrders);
   }
 
   /* ---------------- SINKRONISASI ---------------- */
@@ -240,5 +343,6 @@
     users: users,
     saveUsers: saveUsers,
     refresh: refresh,
+    startSync: startSync,
   };
 })();

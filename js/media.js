@@ -47,7 +47,7 @@
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
-        var max = 1280;
+        var max = window.Cloud && window.Cloud.enabled ? 1000 : 1280;
         var scale = Math.min(1, max / Math.max(img.width, img.height));
         var canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
@@ -57,7 +57,7 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
-        canvas.toBlob(function (blob) { resolve(blob || file); }, "image/jpeg", 0.82);
+        canvas.toBlob(function (blob) { resolve(blob || file); }, "image/jpeg", window.Cloud && window.Cloud.enabled ? 0.7 : 0.82);
       };
       img.onerror = function () {
         URL.revokeObjectURL(url);
@@ -69,9 +69,13 @@
 
   /** Simpan satu file. Hasil: Promise<{ id, name, type: "image"|"video", size }> */
   function add(file) {
+    var cloud = window.Cloud && window.Cloud.enabled;
     var isImage = /^image\//.test(file.type);
     var isVideo = /^video\//.test(file.type);
     if (!isImage && !isVideo) return Promise.reject(new Error("Hanya foto atau video yang bisa diunggah."));
+    if (isVideo && cloud) {
+      return Promise.reject(new Error("Video tidak bisa dikirim lewat website. Kirim videonya lewat WhatsApp toko setelah checkout."));
+    }
     if (isVideo && file.size > LIMIT.maxVideoMB * 1048576) {
       return Promise.reject(new Error("Video terlalu besar (maks. " + LIMIT.maxVideoMB + " MB). Kirim lewat WhatsApp untuk file besar."));
     }
@@ -81,9 +85,26 @@
 
     var prepare = isImage ? shrinkImage(file) : Promise.resolve(file);
     return prepare.then(function (blob) {
+      if (cloud) return addOnline(file, blob);
       var rec = { id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: file.name, mime: blob.type || file.type, blob: blob };
       return run("readwrite", function (s) { return s.put(rec); }).then(function () {
         return { id: rec.id, name: file.name, type: isImage ? "image" : "video", size: blob.size };
+      });
+    });
+  }
+
+  /** Mode online: foto disimpan di database agar bisa dibuka admin dari perangkat lain */
+  function addOnline(file, blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(r.result); };
+      r.onerror = function () { reject(new Error("Gagal membaca foto.")); };
+      r.readAsDataURL(blob);
+    }).then(function (dataUrl) {
+      if (dataUrl.length > 900000) throw new Error("Foto terlalu besar. Pilih foto yang lebih kecil.");
+      var id = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      return window.Cloud.putMedia(id, dataUrl).then(function () {
+        return { id: id, name: file.name, type: "image", size: blob.size };
       });
     });
   }
@@ -94,6 +115,7 @@
   }
 
   function remove(id) {
+    if (window.Cloud && window.Cloud.enabled) window.Cloud.delMedia(id);
     return run("readwrite", function (s) { return s.delete(id); }).catch(function () {});
   }
 
@@ -104,8 +126,9 @@
   /** URL sementara untuk <img>/<video>: Promise<string|null> */
   function url(id) {
     return get(id).then(function (rec) {
-      return rec && rec.blob ? URL.createObjectURL(rec.blob) : null;
-    }).catch(function () { return null; });
+      if (rec && rec.blob) return URL.createObjectURL(rec.blob);
+      return window.Cloud && window.Cloud.enabled ? window.Cloud.getMedia(id) : null;
+    }).catch(function () { return window.Cloud && window.Cloud.enabled ? window.Cloud.getMedia(id) : null; });
   }
 
   window.Media = { LIMIT: LIMIT, add: add, get: get, remove: remove, removeMany: removeMany, url: url };
