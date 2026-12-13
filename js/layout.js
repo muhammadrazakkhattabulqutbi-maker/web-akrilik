@@ -51,8 +51,12 @@
     "  </form>" +
     '  <a class="btn btn--small header__wa" data-wa href="#">' + App.icon("whatsapp") + " Konsultasi WhatsApp</a>" +
     menuHTML +
+    '  <button type="button" class="navtoggle" id="nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="catbar-nav">' +
+    '    <span class="navtoggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>' +
+    '    <b class="cart-count navtoggle__badge" data-cart-count hidden>0</b>' +
+    "  </button>" +
     "</div>" +
-    '<div class="catbar"><div class="container"><nav class="catbar__nav">' +
+    '<div class="catbar" id="catbar"><div class="container"><nav class="catbar__nav" id="catbar-nav">' +
     '  <a href="index.html">Beranda</a>' +
     '  <a href="pesan.html">Pesan Sekarang</a>' +
     '  <a href="pesanan.html">Pesanan Saya</a>' +
@@ -181,6 +185,49 @@
         menuBtn.focus();
       }
     });
+  }
+
+  // ---------- Menu garis tiga (HP & tablet) ----------
+  var navBtn = App.$("#nav-toggle");
+  var catbar = App.$("#catbar");
+  if (navBtn && catbar) {
+    var setNav = function (open) {
+      catbar.classList.toggle("is-open", open);
+      navBtn.classList.toggle("is-open", open);
+      navBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      navBtn.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+      if (open && menuPanel && !menuPanel.hidden) {
+        menuPanel.hidden = true;
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.classList.remove("is-open");
+      }
+    };
+    navBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setNav(!catbar.classList.contains("is-open"));
+    });
+    // Tutup saat memilih menu, klik di luar, atau tekan Esc
+    catbar.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setNav(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (catbar.classList.contains("is-open") && !catbar.contains(e.target)) setNav(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && catbar.classList.contains("is-open")) {
+        setNav(false);
+        navBtn.focus();
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 900) setNav(false);
+    });
+    // Membuka "Semua Produk" menutup menu garis tiga
+    if (menuBtn) {
+      menuBtn.addEventListener("click", function () {
+        if (!menuPanel.hidden) setNav(false);
+      });
+    }
   }
 
   // ---------- Ikon pada kartu kontak (atribut data-icon) ----------

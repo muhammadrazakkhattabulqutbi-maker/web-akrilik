@@ -2347,3 +2347,173 @@ form[hidden] {
   border-radius: 999px;
 }
 .back-btn:hover { background: var(--red-soft, #fdecef); }
+
+/* =========================================================
+   18. TOMBOL MATA PASSWORD & MENU GARIS TIGA (HP / TABLET)
+   ========================================================= */
+.pw {
+  position: relative;
+  display: block;
+}
+
+.pw input {
+  padding-right: 46px !important;
+}
+
+.pw__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.pw__toggle:hover,
+.pw__toggle[aria-pressed="true"] {
+  color: var(--red);
+}
+
+.pw__toggle:focus-visible,
+.navtoggle:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Tombol garis tiga: hanya tampil di HP & tablet */
+.navtoggle {
+  position: relative;
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.navtoggle__bars {
+  display: grid;
+  gap: 5px;
+  width: 22px;
+}
+
+.navtoggle__bars i {
+  display: block;
+  height: 3px;
+  background: var(--red);
+  border-radius: 2px;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.navtoggle.is-open .navtoggle__bars i:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.navtoggle.is-open .navtoggle__bars i:nth-child(2) { opacity: 0; }
+.navtoggle.is-open .navtoggle__bars i:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+.navtoggle__badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  color: #fff;
+  background: var(--red);
+  border: 2px solid #fff;
+}
+
+@media (max-width: 900px) {
+  .navtoggle {
+    display: inline-flex;
+  }
+
+  /* Menu Beranda, Pesan, Pesanan Saya, dst. menjadi daftar turun dari garis tiga */
+  .catbar {
+    display: none;
+  }
+
+  .catbar.is-open {
+    display: block;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .catbar__nav {
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
+    padding: 6px 0 10px;
+  }
+
+  .catbar__nav a {
+    padding: 14px 4px;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .catbar__spacer {
+    display: none;
+  }
+
+  .catbar__cart {
+    justify-content: space-between;
+  }
+
+  #auth-links {
+    flex-direction: column;
+  }
+
+  #auth-links a:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Ikon ☰ pada "Semua Produk" disembunyikan agar tidak kembar dengan tombol garis tiga */
+  .header__all-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Satu baris: logo/nama (menyusut) · Semua Produk · garis tiga di kanan */
+  .brand {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .brand span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .menu,
+  .menu .header__all {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .menu .header__all {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .brand img {
+    width: 38px;
+    height: 38px;
+  }
+}
