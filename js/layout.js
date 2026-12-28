@@ -49,7 +49,7 @@
     '    <input name="q" type="search" placeholder="Cari produk..." aria-label="Cari produk">' +
     '    <button type="submit" aria-label="Cari">&#8981;</button>' +
     "  </form>" +
-    '  <a class="btn btn--small header__wa" data-wa href="#">' + App.icon("whatsapp") + " Konsultasi WhatsApp</a>" +
+    '  <a class="btn btn--small header__chat" href="chat.html">' + App.icon("chat") + ' Chat Admin <b class="cart-count" data-chat-count hidden>0</b></a>' +
     menuHTML +
     '  <button type="button" class="navtoggle" id="nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="catbar-nav">' +
     '    <span class="navtoggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>' +
@@ -60,6 +60,7 @@
     '  <a href="index.html">Beranda</a>' +
     '  <a href="pesan.html">Pesan Sekarang</a>' +
     '  <a href="pesanan.html">Pesanan Saya</a>' +
+    '  <a href="chat.html">Chat Admin <b class="cart-count" data-chat-count hidden>0</b></a>' +
     '  <a href="index.html#toko">Tentang Kami</a>' +
     '  <a href="index.html#kontak">Kontak</a>' +
     '  <span class="catbar__spacer"></span>' +
@@ -85,7 +86,7 @@
     '        <a data-facebook href="#">' + App.icon("facebook") + "Facebook</a>" +
     '        <a data-instagram href="#">' + App.icon("instagram") + "Instagram</a>" +
     '        <a data-tiktok href="#">' + App.icon("tiktok") + "TikTok</a>" +
-    '        <a data-wa href="#">' + App.icon("whatsapp") + "WhatsApp</a>" +
+    '        <a href="chat.html">' + App.icon("chat") + "Chat Admin</a>" +
     "      </div>" +
     "    </div>" +
     "    <div>" +
@@ -105,7 +106,8 @@
     "    <div>" +
     "      <h4>Customer Service</h4>" +
     "      <ul>" +
-    '        <li class="link-icon">' + App.icon("whatsapp") + '<a data-phone href="#"></a></li>' +
+    '        <li class="link-icon">' + App.icon("phone") + '<a data-phone href="#"></a></li>' +
+    '        <li class="link-icon">' + App.icon("chat") + '<a href="chat.html">Chat Admin</a></li>' +
     '        <li class="link-icon">' + App.icon("email") + '<a data-email href="#"></a></li>' +
     "      </ul>" +
     "    </div>" +
@@ -130,8 +132,10 @@
   }
   document.body.insertAdjacentHTML(
     "beforeend",
-    '<a class="whatsapp-float" data-wa href="#">' + App.icon("whatsapp") + "WhatsApp</a>"
+    '<a class="chat-float" href="chat.html">' + App.icon("chat") + 'Chat Admin <b class="cart-count" data-chat-count hidden>0</b></a>'
   );
+
+  if (/chat\.html$/.test(location.pathname)) App.$(".chat-float").remove();
 
   // ---------- Keranjang & akun (login / keluar) ----------
   function renderAccount() {
@@ -139,6 +143,13 @@
     App.$all("[data-cart-count]").forEach(function (el) {
       el.textContent = count;
       el.hidden = !count;
+    });
+    var me = window.Auth && window.Auth.current();
+    var myId = me && me.role === "customer" ? me.id : !me && (window.Store.read(window.Store.KEY.guest, null) || {}).id;
+    var unread = window.Store.chats().filter(function (m) { return m.userId === myId && m.from === "admin" && !m.dibaca; }).length;
+    App.$all("[data-chat-count]").forEach(function (el) {
+      el.textContent = unread;
+      el.hidden = !unread;
     });
     var box = App.$("#auth-links");
     if (!box || !window.Auth) return;
@@ -162,6 +173,7 @@
   renderAccount();
   window.addEventListener("cart:change", renderAccount);
   window.addEventListener("storage", renderAccount);
+  window.addEventListener("chat:change", renderAccount);
 
   // ---------- Buka / tutup menu Semua Produk ----------
   var menuBtn = App.$("#menu-btn");
@@ -248,11 +260,6 @@
     });
   }
 
-  App.$all("[data-wa]").forEach(function (el) {
-    el.href = App.waLink(el.getAttribute("data-wa") || undefined);
-    el.target = "_blank";
-    el.rel = "noopener";
-  });
   setLink("[data-maps]", SITE.maps);
   setLink("[data-facebook]", SITE.facebook);
   setLink("[data-instagram]", SITE.instagram);

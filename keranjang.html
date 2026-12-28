@@ -14,8 +14,8 @@
     <main class="container">
       <div class="page-head">
         <div class="breadcrumb"><a href="index.html">Beranda</a> / Keranjang</div>
-        <h1>Keranjang</h1>
-        <p style="color: var(--muted)">Periksa pesananmu, lalu checkout untuk membayar semua produk sekaligus.</p>
+        <h1 id="page-title">Keranjang</h1>
+        <p id="page-sub" style="color: var(--muted)">Periksa pesananmu, lalu checkout untuk membayar semua produk sekaligus.</p>
       </div>
 
       <div id="notice"></div>
@@ -29,7 +29,7 @@
         <section class="panel">
           <h3>Item Pesanan</h3>
           <div id="cart-items"></div>
-          <a class="link-accent" href="pesan.html">+ Tambah produk lain</a>
+          <a class="link-accent" id="add-more" href="pesan.html">+ Tambah produk lain</a>
         </section>
 
         <aside class="panel aside">
@@ -58,17 +58,23 @@
               <span>No. WhatsApp *</span>
               <input type="tel" name="wa" autocomplete="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required />
             </label>
-            <label class="field">
+            <div class="field">
               <span>Pengambilan *</span>
-              <select name="pengambilan" required>
-                <option>Ambil di toko</option>
-                <option>Kirim ke alamat</option>
-              </select>
-            </label>
-            <label class="field" id="f-alamat-wrap" hidden>
-              <span>Alamat pengiriman</span>
-              <textarea name="alamat" rows="2"></textarea>
-            </label>
+              <div class="method-grid" role="radiogroup" aria-label="Pengambilan">
+                <label class="method"><input type="radio" name="pengambilan" value="Ambil di toko" checked /><span class="method__box">Ambil di toko</span></label>
+                <label class="method"><input type="radio" name="pengambilan" value="Kirim ke alamat" /><span class="method__box">Kirim ke alamat</span></label>
+              </div>
+            </div>
+            <div id="ship-wrap" hidden>
+              <div class="field">
+                <span>Jasa pengiriman *</span>
+                <div class="method-grid" id="courier-picker" role="radiogroup" aria-label="Jasa pengiriman"></div>
+              </div>
+              <label class="field">
+                <span>Alamat pengiriman *</span>
+                <textarea name="alamat" rows="3" placeholder="Nama jalan, nomor rumah, desa/kelurahan, kecamatan, kota, kode pos"></textarea>
+              </label>
+            </div>
 
             <h3>Pembayaran</h3>
             <div class="method-grid" id="pay-picker" role="radiogroup" aria-label="Metode pembayaran"></div>
@@ -76,7 +82,7 @@
 
             <p class="form-error" id="form-error" role="alert" hidden></p>
             <button class="btn" type="submit" style="width: 100%">Checkout &rarr;</button>
-            <p class="note">Setelah checkout kamu mendapat kode pesanan. Transfer sesuai total lalu kirim bukti via WhatsApp, atau pilih COD (khusus kirim ke alamat) dan bayar tunai saat barang sampai. Admin menandai status pembayaran di sistem.</p>
+            <p class="note">Setelah checkout kamu mendapat kode pesanan. Transfer sesuai total lalu kirim bukti lewat Chat Admin, atau pilih COD (khusus kirim ke alamat) dan bayar tunai saat barang sampai. Admin menandai status pembayaran di sistem.</p>
           </form>
         </aside>
       </div>

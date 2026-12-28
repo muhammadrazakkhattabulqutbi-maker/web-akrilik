@@ -4,7 +4,9 @@
 
   var App = window.App;
   var Store = window.Store;
-  var Cart = window.Cart;
+  // ?langsung=1 -> checkout langsung dari halaman Buat Pesanan (keranjang tidak disentuh)
+  var direct = App.params.get("langsung") === "1";
+  var Cart = direct ? window.Cart.direct : window.Cart;
   var Auth = window.Auth;
   var esc = App.esc;
 
@@ -17,6 +19,14 @@
 
   if (App.params.get("baru") === "1") {
     App.$("#notice").innerHTML = '<div class="alert alert--ok"><b>Ditambahkan ke keranjang.</b> Kamu bisa menambah produk lain atau langsung checkout.</div>';
+  }
+
+  if (direct) {
+    App.$("#page-title").textContent = "Checkout Langsung";
+    App.$("#page-sub").textContent = "Periksa pesananmu, lengkapi data, lalu bayar. Isi keranjangmu tidak berubah.";
+    App.$("#add-more").hidden = true;
+    App.$("#login-link").href = "login.html?next=" + encodeURIComponent("keranjang.html?langsung=1");
+    document.title = "Checkout | Lombok Akrilik";
   }
 
   // ---------- Daftar item ----------
@@ -63,12 +73,25 @@
     return form.elements.pengambilan.value === "Kirim ke alamat";
   }
 
-  /** Subtotal, ongkir (sesuai berat) dan total bayar */
+  var courierBox = App.$("#courier-picker");
+  courierBox.innerHTML = (window.SITE.ongkir.kurir || []).map(function (k, i) {
+    return (
+      '<label class="method"><input type="radio" name="kurir" value="' + esc(k.nama) + '"' + (i === 0 ? " checked" : "") + ">" +
+      '<span class="method__box">' + esc(k.nama) + "<small>" + App.rupiah(k.tarifPerKg) + "/kg</small></span></label>"
+    );
+  }).join("");
+
+  function courier() {
+    var el = form.querySelector('input[name="kurir"]:checked');
+    return el ? el.value : "";
+  }
+
+  /** Subtotal, ongkir (sesuai berat & kurir) dan total bayar */
   function renderTotals() {
-    var ship = App.orders.shipping(Cart.items(), isKirim());
+    var ship = App.orders.shipping(Cart.items(), isKirim(), courier());
     var row = App.$("#s-ship-row");
     row.hidden = !isKirim();
-    App.$("#s-ship-label").textContent = "Ongkir (" + (ship.gram / 1000).toFixed(1).replace(".", ",") + " kg → " + ship.kg + " kg)";
+    App.$("#s-ship-label").textContent = "Ongkir " + courier() + " (" + ship.kg + " kg)";
     App.$("#s-sub").textContent = App.rupiah(Cart.total());
     App.$("#s-ship").textContent = App.rupiah(ship.ongkir);
     App.$("#s-total").textContent = App.rupiah(Cart.total() + ship.ongkir);
@@ -85,7 +108,7 @@
     if (act === "plus") Cart.setQty(id, Math.min(item.jumlah + 1, Math.max(1, maxQty(item))));
     if (act === "minus") Cart.setQty(id, item.jumlah - 1);
     if (act === "remove") {
-      if (!window.confirm("Hapus " + item.nama + " dari keranjang?")) return;
+      if (!window.confirm("Hapus " + item.nama + " (" + item.ukuran + ") dari daftar?")) return;
       Cart.remove(id);
     }
     render();
@@ -116,13 +139,15 @@
 
   App.renderMethodPicker(App.$("#pay-picker"), App.$("#pay-detail"), false);
 
-  var pick = form.elements.pengambilan;
-  pick.addEventListener("change", function () {
-    App.$("#f-alamat-wrap").hidden = !isKirim();
-    // COD hanya tersedia untuk pengiriman ke alamat
-    App.renderMethodPicker(App.$("#pay-picker"), App.$("#pay-detail"), isKirim());
-    renderTotals();
+  App.$all('input[name="pengambilan"]', form).forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      App.$("#ship-wrap").hidden = !isKirim();
+      // COD hanya tersedia untuk pengiriman ke alamat
+      App.renderMethodPicker(App.$("#pay-picker"), App.$("#pay-detail"), isKirim());
+      renderTotals();
+    });
   });
+  courierBox.addEventListener("change", renderTotals);
 
   function showError(msg) {
     err.textContent = msg;
@@ -142,7 +167,8 @@
     if (!items.length) return showError("Keranjang masih kosong.");
     if (!f.nama.value.trim()) return showError("Nama wajib diisi.");
     if (phone.replace(/\D/g, "").length < 9) return showError("Nomor WhatsApp belum benar.");
-    if (f.pengambilan.value === "Kirim ke alamat" && !f.alamat.value.trim()) return showError("Alamat pengiriman wajib diisi.");
+    if (isKirim() && !courier()) return showError("Pilih jasa pengiriman.");
+    if (isKirim() && !f.alamat.value.trim()) return showError("Alamat pengiriman wajib diisi.");
 
     // Cek stok & harga terbaru dari data produk (harga bisa berubah oleh admin)
     var need = {};
@@ -159,7 +185,7 @@
     }
 
     var subtotal = finalItems.reduce(function (sum, x) { return sum + x.harga * x.jumlah; }, 0);
-    var ship = App.orders.shipping(finalItems, isKirim());
+    var ship = App.orders.shipping(finalItems, isKirim(), courier());
     var total = subtotal + ship.ongkir;
     var order = {
       kode: App.orders.newCode(),
@@ -172,7 +198,8 @@
       total: total,
       nama: f.nama.value.trim(),
       wa: phone,
-      pengambilan: f.pengambilan.value === "Kirim ke alamat" ? "Kirim ke alamat: " + f.alamat.value.trim() : "Ambil di toko",
+      kurir: isKirim() ? courier() : "",
+      pengambilan: isKirim() ? "Kirim via " + courier() + ": " + f.alamat.value.trim() : "Ambil di toko",
       metode: App.selectedMethod(form),
       bayar: "belum",
       status: App.orders.isCod(App.selectedMethod(form)) ? "diterima" : "menunggu_bayar",
@@ -181,7 +208,7 @@
       tglBayar: "",
     };
 
-    if (!App.orders.add(order)) return showError("Pesanan tidak bisa disimpan di browser ini. Hubungi kami via WhatsApp.");
+    if (!App.orders.add(order)) return showError("Pesanan tidak bisa disimpan di browser ini. Hubungi kami lewat Chat Admin.");
 
     Object.keys(need).forEach(function (slug) { Store.adjustStock(slug, -need[slug]); });
     Cart.clear(true); // file referensi ikut pindah ke pesanan

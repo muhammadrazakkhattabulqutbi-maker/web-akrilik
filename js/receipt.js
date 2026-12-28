@@ -143,7 +143,7 @@
     ctx.fillText("Terima kasih telah memesan di " + SITE.nama + "!", W / 2, y + 10);
     ctx.font = "400 13px " + font;
     ctx.fillStyle = "#6b6b6b";
-    ctx.fillText("WhatsApp " + SITE.telpTampil + "  |  " + SITE.email, W / 2, y + 34);
+    ctx.fillText("Telp " + SITE.telpTampil + "  |  " + SITE.email, W / 2, y + 34);
     ctx.fillText("Dicetak " + fmtDate(new Date()), W / 2, y + 56);
 
     c.toBlob(function (blob) {

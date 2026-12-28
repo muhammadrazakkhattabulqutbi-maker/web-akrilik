@@ -20,7 +20,7 @@ window.SITE = {
   email: "lombokakrilik@gmail.com",
 
   // Teks bar merah paling atas
-  topbar: "Gratis konsultasi custom · Produksi sesuai kebutuhan · Support via WhatsApp",
+  topbar: "Gratis konsultasi custom · Produksi sesuai kebutuhan · Tanya admin langsung lewat Chat",
 
   /**
    * AKUN ADMIN (login lewat halaman khusus admin-login.html, bukan login.html)
@@ -42,6 +42,13 @@ window.SITE = {
     minimal: 10000,
     beratDefaultGram: 500,
     cod: true,
+    // Jasa pengiriman yang bisa dipilih pelanggan. Ubah tarifPerKg sesuai tarif asli tiap kurir.
+    kurir: [
+      { nama: "J&T Express", tarifPerKg: 10000 },
+      { nama: "SPX Express", tarifPerKg: 10000 },
+      { nama: "JNE", tarifPerKg: 10000 },
+      { nama: "SiCepat", tarifPerKg: 10000 },
+    ],
     catatanCod: "Bayar tunai ke kurir saat barang diterima. Pastikan ada yang menerima dan menyiapkan uang pas.",
   },
 

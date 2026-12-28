@@ -74,10 +74,10 @@
     var isVideo = /^video\//.test(file.type);
     if (!isImage && !isVideo) return Promise.reject(new Error("Hanya foto atau video yang bisa diunggah."));
     if (isVideo && cloud) {
-      return Promise.reject(new Error("Video tidak bisa dikirim lewat website. Kirim videonya lewat WhatsApp toko setelah checkout."));
+      return Promise.reject(new Error("Video tidak bisa dikirim lewat website. Kirim foto saja, atau jelaskan lewat Chat Admin."));
     }
     if (isVideo && file.size > LIMIT.maxVideoMB * 1048576) {
-      return Promise.reject(new Error("Video terlalu besar (maks. " + LIMIT.maxVideoMB + " MB). Kirim lewat WhatsApp untuk file besar."));
+      return Promise.reject(new Error("Video terlalu besar (maks. " + LIMIT.maxVideoMB + " MB). Perkecil dulu videonya."));
     }
     if (isImage && file.size > LIMIT.maxImageMB * 1048576) {
       return Promise.reject(new Error("Foto terlalu besar (maks. " + LIMIT.maxImageMB + " MB)."));

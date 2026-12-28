@@ -36,7 +36,7 @@
 
   function timeline(status) {
     if (status === "dibatalkan") {
-      return '<p class="cancelled">Pesanan ini dibatalkan. Hubungi kami via WhatsApp bila ada pertanyaan.</p>';
+      return '<p class="cancelled">Pesanan ini dibatalkan. Hubungi kami lewat Chat Admin bila ada pertanyaan.</p>';
     }
     var cur = App.stepIndex(status);
     return (
@@ -111,9 +111,8 @@
 
   function renderResult(order, isNew) {
     currentCode = order.kode;
-    var waDetail = App.waLink(App.orders.message(order));
-    var waStatus = App.waLink("Halo Lombok Akrilik, saya ingin menanyakan status pesanan " + order.kode + ".");
-    var waPay = App.waLink("Halo Lombok Akrilik, saya sudah membayar " + App.rupiah(order.total) + " untuk pesanan " + order.kode + (order.metode ? " via " + order.metode : "") + ". Berikut bukti pembayarannya.");
+    var chatStatus = App.chatLink("Halo admin, saya ingin menanyakan status pesanan " + order.kode + ".");
+    var chatPay = App.chatLink("Halo admin, saya sudah membayar " + App.rupiah(order.total) + " untuk pesanan " + order.kode + (order.metode ? " via " + order.metode : "") + ". Berikut bukti pembayarannya.");
     var unpaid = order.bayar !== "lunas" && order.status !== "dibatalkan";
     var canReceipt = App.receipt.available(order);
 
@@ -133,26 +132,25 @@
         : "") +
       timeline(order.status) +
       '<div class="actions">' +
-      (isNew ? '<a class="btn btn--wa" target="_blank" rel="noopener" href="' + waDetail + '">' + App.icon("whatsapp") + " Kirim Pesanan ke WhatsApp</a>" : "") +
-      (unpaid && !App.orders.isCod(order.metode) ? '<a class="btn" target="_blank" rel="noopener" href="' + waPay + '">Konfirmasi Pembayaran</a>' : "") +
+      (unpaid && !App.orders.isCod(order.metode) ? '<a class="btn" href="' + chatPay + '">Kirim Bukti Pembayaran</a>' : "") +
       (canReceipt ? '<button type="button" class="btn btn--dark" id="dl-receipt">&#8681; Unduh Struk</button>' : "") +
-      '<a class="btn btn--outline" target="_blank" rel="noopener" href="' + waStatus + '">Tanya Status</a>' +
+      '<a class="btn btn--outline" href="' + chatStatus + '">Tanya Admin</a>' +
       (canCancel(order) ? '<button type="button" class="btn btn--danger" id="cancel-open">Batalkan Pesanan</button>' : "") +
       "</div>" +
       (canCancel(order) ? cancelBox(order) : "") +
       (!canCancel(order) && order.status !== "dibatalkan" && order.status !== "selesai" && Auth.current() && order.userId === Auth.current().id
-        ? '<p class="note">Pesanan yang sudah dibayar atau sedang dikerjakan tidak bisa dibatalkan otomatis. Hubungi kami via <a target="_blank" rel="noopener" href="' + App.waLink("Halo Lombok Akrilik, saya ingin membatalkan pesanan " + order.kode + ".") + '">WhatsApp</a>.</p>'
+        ? '<p class="note">Pesanan yang sudah dibayar atau sedang dikerjakan tidak bisa dibatalkan otomatis. Hubungi kami lewat <a class="link-accent" href="' + App.chatLink("Halo admin, saya ingin membatalkan pesanan " + order.kode + ".") + '">Chat Admin</a>.</p>'
         : "") +
       (!canReceipt && order.status !== "dibatalkan" ? '<p class="note">Struk pembayaran bisa diunduh setelah admin menandai pembayaran sudah diterima.</p>' : "") +
       "</section>";
 
     if (unpaid && App.orders.isCod(order.metode)) {
       html +=
-        '<section class="panel"><h3>Bayar di tempat (COD)</h3><p>Siapkan uang tunai <b>' + App.rupiah(order.total) + "</b> untuk kurir saat barang diterima. Admin akan menghubungi lewat WhatsApp untuk konfirmasi alamat.</p></section>";
+        '<section class="panel"><h3>Bayar di tempat (COD)</h3><p>Siapkan uang tunai <b>' + App.rupiah(order.total) + "</b> untuk kurir saat barang diterima. Admin akan mengonfirmasi alamat lewat Chat Admin.</p></section>";
     } else if (unpaid && order.metode) {
       html +=
         '<section class="panel"><h3>Transfer ' + App.rupiah(order.total) + " ke " + esc(order.metode) + "</h3>" + App.methodDetail(order.metode) +
-        '<p class="note">Setelah transfer, kirim bukti pembayaran lewat tombol Konfirmasi Pembayaran di atas.</p></section>';
+        '<p class="note">Setelah transfer, kirim bukti pembayaran lewat tombol Kirim Bukti Pembayaran di atas.</p></section>';
     }
     resultEl.innerHTML = html;
     var dl = App.$("#dl-receipt");
@@ -169,7 +167,7 @@
           track(order.kode, false);
           renderHistory();
         } else {
-          noticeEl.innerHTML = '<div class="alert"><b>Pesanan tidak bisa dibatalkan.</b> Statusnya sudah berubah, hubungi kami via WhatsApp.</div>';
+          noticeEl.innerHTML = '<div class="alert"><b>Pesanan tidak bisa dibatalkan.</b> Statusnya sudah berubah, hubungi kami lewat Chat Admin.</div>';
           track(order.kode, false);
         }
       });
@@ -178,11 +176,11 @@
 
   function renderNotFound(code) {
     currentCode = "";
-    var wa = App.waLink("Halo Lombok Akrilik, saya ingin menanyakan pesanan dengan kode " + code + ".");
+    var chat = App.chatLink("Halo admin, saya ingin menanyakan pesanan dengan kode " + code + ".");
     resultEl.innerHTML =
       '<section class="panel order"><h3>Kode "' + esc(code) + '" belum ditemukan</h3>' +
       "<p>Periksa kembali penulisan kode. Pesanan hanya bisa dilacak di browser tempat pesanan dibuat. Hubungi kami untuk memastikan.</p>" +
-      '<div class="actions"><a class="btn btn--wa" target="_blank" rel="noopener" href="' + wa + '">' + App.icon("whatsapp") + " Hubungi via WhatsApp</a></div></section>";
+      '<div class="actions"><a class="btn btn--chat" href="' + chat + '">' + App.icon("chat") + " Tanya Admin</a></div></section>";
   }
 
   function track(code, isNew) {
@@ -227,8 +225,30 @@
     App.$("#order-detail").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
+  // ---------- Lacak otomatis saat kode diketik (tanpa tombol) ----------
+  var CODE_PATTERN = /^LA-\d{6}-[A-Z0-9]{4}$/;
+  var timer;
+
+  function show() {
+    resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  codeInput.addEventListener("input", function () {
+    clearTimeout(timer);
+    noticeEl.innerHTML = "";
+    var code = App.orders.normalize(codeInput.value);
+    if (App.orders.resolve(code)) {
+      if (code !== currentCode) { track(code, false); show(); }
+      return;
+    }
+    currentCode = "";
+    resultEl.innerHTML = "";
+    // Kode sudah lengkap tapi tidak ada: beri tahu setelah jeda singkat
+    if (CODE_PATTERN.test(code)) timer = setTimeout(function () { track(code, false); show(); }, 500);
+  });
+
   App.$("#track-form").addEventListener("submit", function (e) {
-    e.preventDefault();
+    e.preventDefault(); // Enter tidak memuat ulang halaman
     track(codeInput.value, false);
   });
 
@@ -244,7 +264,7 @@
     var isNew = App.params.get("baru") === "1";
     if (isNew) {
       noticeEl.innerHTML =
-        '<div class="alert alert--ok"><b>Pesanan berhasil dibuat.</b> Simpan kode pesanan kamu, lalu kirim detail pesanan ke WhatsApp dan lakukan pembayaran.</div>';
+        '<div class="alert alert--ok"><b>Pesanan berhasil dibuat.</b> Simpan kode pesanan kamu, lalu lakukan pembayaran dan kirim buktinya lewat Chat Admin.</div>';
     }
     track(kode, isNew);
   }

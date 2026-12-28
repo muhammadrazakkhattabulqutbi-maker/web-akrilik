@@ -31,7 +31,7 @@
       }).join("") + "</ul>"
     : '<p class="detail__price">Harga sesuai ukuran &amp; bahan</p>';
 
-  var message = "Halo Lombok Akrilik, saya tertarik dengan " + product.name + ". Bisa minta penawaran?";
+  var message = "Halo admin, saya tertarik dengan " + product.name + ". Bisa minta penawaran?";
 
   App.$("#detail").innerHTML =
     '<div class="breadcrumb">' +
@@ -49,9 +49,9 @@
     '    <ul class="specs">' + specs + "</ul>" +
     '    <div class="actions">' +
     "      " + (soldOut ? '<span class="btn btn--disabled">Stok Habis</span>' : '<a class="btn" href="pesan.html?p=' + encodeURIComponent(product.slug) + '">Pesan Sekarang</a>') +
-    '      <a class="btn btn--wa" target="_blank" rel="noopener" href="' + App.waLink(message) + '">' + App.icon("whatsapp") + " Tanya via WhatsApp</a>" +
+    '      <a class="btn btn--chat" href="' + App.chatLink(message) + '">' + App.icon("chat") + " Tanya Admin</a>" +
     "    </div>" +
-    '    <p class="note">Gratis konsultasi custom. Kirim ukuran, referensi, atau logo kamu lewat WhatsApp.</p>' +
+    '    <p class="note">Gratis konsultasi custom. Kirim ukuran, referensi, atau logo kamu lewat Chat Admin.</p>' +
     "  </div>" +
     "</div>";
 

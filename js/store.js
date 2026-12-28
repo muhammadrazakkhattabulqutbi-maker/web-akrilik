@@ -18,6 +18,8 @@
     session: "la-session",
     cart: "la-cart",
     admin: "la-admin",
+    chats: "la-chats",
+    guest: "la-guest",
   };
 
   var cloud = window.Cloud && window.Cloud.enabled ? window.Cloud : null;
@@ -239,6 +241,72 @@
     return false;
   }
 
+  /* ---------------- CHAT ---------------- */
+  // Satu pesan = satu dokumen: { id, userId, nama, from: "user"|"admin", text, img, waktu, dibaca }
+
+  function chats() {
+    var list = read(KEY.chats, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function saveChats(list) {
+    list.sort(function (a, b) { return String(a.waktu).localeCompare(String(b.waktu)); });
+    return write(KEY.chats, list);
+  }
+
+  function sendChat(msg) {
+    var list = chats();
+    list.push(msg);
+    if (!saveChats(list)) return false;
+    if (cloud) {
+      cloud.set("chats", msg.id, msg);
+      if (msg.from === "user") watchChats(msg.userId);
+    }
+    return true;
+  }
+
+  /** Ubah pesan yang cocok, simpan, lalu kirim hanya yang berubah */
+  function changeChats(match, change) {
+    var list = chats();
+    var changed = list.filter(match);
+    if (!changed.length) return;
+    changed.forEach(change);
+    saveChats(list);
+    if (cloud) changed.forEach(function (m) { cloud.set("chats", m.id, m); });
+  }
+
+  /** Tandai pesan dari lawan bicara sudah dibaca. side = "user" | "admin" */
+  function readChat(userId, side) {
+    changeChats(
+      function (m) { return m.userId === userId && m.from !== side && !m.dibaca; },
+      function (m) { m.dibaca = true; }
+    );
+  }
+
+  /** Chat yang dibuat sebagai tamu dipindahkan ke akun setelah pelanggan masuk */
+  function claimGuestChats(session) {
+    var guest = read(KEY.guest, null);
+    if (!guest || !session || session.role !== "customer") return;
+    changeChats(
+      function (m) { return m.userId === guest.id; },
+      function (m) { m.userId = session.id; m.nama = session.nama; }
+    );
+    try { localStorage.removeItem(KEY.guest); } catch (e) {}
+  }
+
+  var watchedChats = {};
+  function watchChats(userId) {
+    var key = userId || "*";
+    if (!cloud || watchedChats[key]) return;
+    watchedChats[key] = true;
+    cloud.watch("chats", userId ? "userId" : null, userId, function (list) {
+      // gabungkan: ganti percakapan yang dipantau, pertahankan yang lain
+      var rest = userId ? chats().filter(function (m) { return m.userId !== userId; }) : [];
+      saveChats(rest.concat(list));
+      notify();
+    });
+  }
+
   /* ---------------- AKUN ---------------- */
 
   function users() {
@@ -266,7 +334,8 @@
    * Produk: semua orang. Pesanan: admin = semua, pelanggan = miliknya sendiri.
    */
   function startSync(session) {
-    if (!cloud || syncStarted) return;
+    if (!cloud) return claimGuestChats(session);
+    if (syncStarted) return;
     syncStarted = true;
 
     cloud.watch("products", null, null, function (list) {
@@ -291,6 +360,14 @@
       }
       firstProducts = false;
     });
+
+    claimGuestChats(session);
+    if (session && session.role === "admin") watchChats(null);
+    else if (session) watchChats(session.id);
+    else {
+      var guest = read(KEY.guest, null);
+      if (guest) watchChats(guest.id);
+    }
 
     if (!session) return;
     var onOrders = function (list) {
@@ -340,6 +417,9 @@
     findOrder: findOrder,
     addOrder: addOrder,
     updateOrder: updateOrder,
+    chats: chats,
+    sendChat: sendChat,
+    readChat: readChat,
     users: users,
     saveUsers: saveUsers,
     refresh: refresh,

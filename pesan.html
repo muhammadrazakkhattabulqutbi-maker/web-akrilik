@@ -16,7 +16,7 @@
         <div class="breadcrumb"><a href="index.html">Beranda</a> / Buat Pesanan</div>
         <h1>Buat Pesanan</h1>
         <p style="color: var(--muted)">
-          Pilih produk, ukuran, dan jumlah. Harga langsung dihitung otomatis. Tambahkan ke keranjang lalu bayar sekaligus.
+          Pilih produk, isi jumlah di setiap ukuran yang kamu mau, lalu checkout langsung atau simpan ke keranjang.
         </p>
       </div>
 
@@ -24,46 +24,44 @@
         <form class="panel form" id="order-form" novalidate>
           <h3>Detail Pesanan</h3>
 
-          <label class="field">
+          <div class="field">
             <span>Produk *</span>
-            <select name="produk" id="f-produk" required></select>
-          </label>
-
-          <div class="field-row">
-            <label class="field">
-              <span>Ukuran *</span>
-              <select name="ukuran" id="f-ukuran" required disabled>
-                <option value="">Pilih produk dulu</option>
-              </select>
-            </label>
-            <div class="field">
-              <span>Jumlah *</span>
-              <div class="qty">
-                <button type="button" id="qty-minus" aria-label="Kurangi">&minus;</button>
-                <input type="number" name="jumlah" id="f-jumlah" min="1" value="1" inputmode="numeric" required />
-                <button type="button" id="qty-plus" aria-label="Tambah">+</button>
-              </div>
-              <small class="hint" id="stock-hint"></small>
+            <div class="chosen" id="chosen" hidden></div>
+            <div id="picker">
+              <div class="pick-cats" id="pick-cats"></div>
+              <div class="pick-grid" id="pick-grid"></div>
             </div>
           </div>
 
-          <div class="price-box" id="price-box" aria-live="polite">
-            <div><small>Harga satuan</small><b id="p-unit">-</b></div>
+          <div class="field" id="size-field" hidden>
+            <span>Ukuran &amp; jumlah * <small class="hint">(boleh isi lebih dari satu ukuran)</small></span>
+            <div class="variants" id="variants"></div>
+            <small class="hint" id="stock-hint"></small>
+          </div>
+
+          <div class="price-box" aria-live="polite">
+            <div><small>Ukuran dipilih</small><b id="p-sizes">-</b></div>
             <div><small>Jumlah</small><b id="p-qty">-</b></div>
             <div class="price-box__total"><small>Total harga</small><b id="p-total">Rp 0</b></div>
           </div>
 
           <label class="field">
             <span>Catatan pemesanan (desain / tulisan / warna)</span>
-            <textarea name="catatan" id="f-catatan" rows="3" placeholder="Tulisan yang dicetak, warna, bahan, referensi desain."></textarea>
+            <textarea name="catatan" id="f-catatan" class="note-area" rows="7" maxlength="2000" placeholder="Tulis sedetail yang kamu mau. Contoh:&#10;- Tulisan: ...&#10;- Warna: ...&#10;- Ukuran S tulisannya A, ukuran L tulisannya B"></textarea>
+            <small class="hint" id="note-count">0 / 2000 karakter</small>
           </label>
 
           <div class="field">
             <span>Foto / video referensi (opsional)</span>
             <label class="upload" id="upload-zone">
               <input type="file" id="f-media" accept="image/*,video/*" multiple hidden />
+              <svg class="upload__img" viewBox="0 0 96 72" width="96" height="72" aria-hidden="true">
+                <rect x="2" y="2" width="92" height="68" rx="8" fill="#fff" stroke="currentColor" stroke-width="3" />
+                <circle cx="30" cy="23" r="8" fill="#f5b301" />
+                <path d="M8 62l24-25 14 14 17-21 25 32z" fill="currentColor" />
+              </svg>
               <strong>+ Pilih foto atau video</strong>
-              <small>Contoh desain yang kamu inginkan. Maks. 5 file, video maks. 30 MB. Owner akan melihatnya di catatan pesanan.</small>
+              <small>Klik atau seret file ke sini. Maks. 5 file, video maks. 30 MB.</small>
             </label>
             <div class="media-list" id="media-list"></div>
           </div>
@@ -71,18 +69,18 @@
           <p class="form-error" id="form-error" role="alert" hidden></p>
           <div class="actions">
             <button class="btn btn--outline" type="submit" data-mode="cart">+ Tambah ke Keranjang</button>
-            <button class="btn" type="submit" data-mode="buy">Beli Sekarang &rarr;</button>
+            <button class="btn" type="submit" data-mode="buy">Checkout Langsung &rarr;</button>
           </div>
-          <p class="note">Butuh ukuran di luar pilihan? <a class="link-accent" data-wa href="#">Konsultasi via WhatsApp</a>.</p>
+          <p class="note">Butuh ukuran di luar pilihan? <a class="link-accent" id="ask-admin" href="chat.html">Tanya lewat Chat Admin</a>.</p>
         </form>
 
         <aside class="panel aside">
           <h3>Alur singkat</h3>
           <ol class="plain-steps">
-            <li>Pilih produk, ukuran, dan jumlah. Total harga muncul otomatis.</li>
-            <li>Isi catatan dan unggah foto/video referensi bila ada.</li>
-            <li>Klik <b>Tambah ke Keranjang</b> (bisa pesan beberapa produk), lalu buka <a class="link-accent" href="keranjang.html">Keranjang</a>.</li>
-            <li>Di keranjang, isi data, pilih metode pembayaran, lalu <b>Checkout</b>.</li>
+            <li>Pilih produk, lalu isi jumlah pada satu atau beberapa ukuran.</li>
+            <li>Tulis catatan dan unggah foto referensi bila ada.</li>
+            <li><b>Checkout Langsung</b> untuk bayar sekarang (keranjang tidak berubah).</li>
+            <li>Atau <b>Tambah ke Keranjang</b> bila masih mau pilih produk lain.</li>
             <li>Pantau tahap pesanan di <a class="link-accent" href="pesanan.html">Pesanan Saya</a>.</li>
           </ol>
         </aside>

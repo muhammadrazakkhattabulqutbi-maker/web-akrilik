@@ -12,7 +12,7 @@
   /** Tahap pesanan, urut dari awal sampai akhir */
   var STEPS = [
     { key: "diterima", label: "Pesanan Diterima", desc: "Pesanan kamu sudah tercatat." },
-    { key: "menunggu_bayar", label: "Menunggu Pembayaran", desc: "Silakan lakukan pembayaran lalu kirim bukti via WhatsApp." },
+    { key: "menunggu_bayar", label: "Menunggu Pembayaran", desc: "Silakan lakukan pembayaran lalu kirim bukti lewat Chat Admin." },
     { key: "dibayar", label: "Pembayaran Dikonfirmasi", desc: "Pembayaran sudah kami terima." },
     { key: "desain", label: "Desain & Persetujuan", desc: "Desain disiapkan dan dikonfirmasi bersama kamu." },
     { key: "produksi", label: "Dalam Produksi", desc: "Pesanan sedang dikerjakan di workshop." },
@@ -61,7 +61,7 @@
   }
 
   /** Berat (gram) & ongkir dari daftar item. kirim=false -> ongkir 0 (ambil di toko) */
-  function shipping(items, kirim) {
+  function shipping(items, kirim, kurir) {
     var cfg = window.SITE.ongkir || {};
     var gram = 0;
     (items || []).forEach(function (i) {
@@ -70,7 +70,9 @@
       gram += w * (i.jumlah || 1);
     });
     var kg = Math.max(1, Math.ceil(gram / 1000));
-    return { gram: gram, kg: kg, ongkir: kirim ? Math.max(cfg.minimal || 0, kg * (cfg.tarifPerKg || 0)) : 0 };
+    var pick = (cfg.kurir || []).filter(function (k) { return k.nama === kurir; })[0];
+    var tarif = (pick && pick.tarifPerKg) || cfg.tarifPerKg || 0;
+    return { gram: gram, kg: kg, ongkir: kirim ? Math.max(cfg.minimal || 0, kg * tarif) : 0 };
   }
 
   function isCod(metode) {
@@ -82,24 +84,7 @@
     return (o.items || []).map(function (i) { return i.nama + " × " + i.jumlah; }).join(", ");
   }
 
-  /** Pesan WhatsApp berisi detail pesanan */
-  function orderMessage(o) {
-    var lines = ["Halo Lombok Akrilik, saya ingin memesan:", "Kode Pesanan: " + o.kode, ""];
-    (o.items || []).forEach(function (i, n) {
-      lines.push((n + 1) + ". " + i.nama + " | " + i.ukuran + " | " + i.jumlah + " pcs | " + App.rupiah(i.harga * i.jumlah));
-      if (i.catatan) lines.push("   Catatan: " + i.catatan);
-      if (i.media && i.media.length) lines.push("   Foto/video referensi: " + i.media.length + " file (akan saya kirim di chat ini)");
-    });
-    if (o.ongkir) lines.push("", "Ongkir (" + (o.beratGram / 1000).toFixed(1) + " kg): " + App.rupiah(o.ongkir));
-    lines.push(o.ongkir ? "" : "", "Total: " + App.rupiah(o.total) + (isCod(o.metode) ? " (bayar di tempat saat barang diterima)" : ""));
-    lines.push("Pengambilan: " + (o.pengambilan || "-"));
-    lines.push("Metode pembayaran: " + (o.metode || "-"));
-    lines.push("Nama: " + o.nama);
-    lines.push("", "Terima kasih.");
-    return lines.join("\n");
-  }
-
   App.STEPS = STEPS;
   App.stepIndex = stepIndex;
-  App.orders = { newCode: newCode, normalize: normalize, resolve: resolve, add: add, mine: mine, summary: summary, message: orderMessage, shipping: shipping, isCod: isCod };
+  App.orders = { newCode: newCode, normalize: normalize, resolve: resolve, add: add, mine: mine, summary: summary, shipping: shipping, isCod: isCod };
 })();

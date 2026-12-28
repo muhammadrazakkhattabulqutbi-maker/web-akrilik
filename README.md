@@ -13,7 +13,8 @@ lombok-akrilik/
 ├── index.html        Beranda
 ├── produk.html       Semua produk, filter kategori, pencarian
 ├── detail.html       Detail produk + daftar harga per ukuran + stok
-├── pesan.html        Pilih produk, ukuran, jumlah (harga otomatis), catatan, foto/video referensi
+├── pesan.html        Pilih produk (kartu), jumlah per ukuran, catatan, foto/video referensi
+├── chat.html         Chat pelanggan dengan admin
 ├── keranjang.html    Keranjang + checkout (data pemesan & metode pembayaran)
 ├── pesanan.html      Pesanan Saya: riwayat akun & lacak status
 ├── login.html        Masuk / daftar (khusus pelanggan)
@@ -31,7 +32,8 @@ lombok-akrilik/
 │   ├── store.js      Penyimpanan data (produk, pesanan, akun) di browser
 │   ├── auth.js       Login, daftar, keluar, ganti password admin
 │   ├── media.js      Penyimpanan foto/video referensi (IndexedDB)
-│   ├── cart.js       Keranjang
+│   ├── cart.js       Keranjang & checkout langsung
+│   ├── chat-ui.js, chat.js  Chat (pelanggan & admin)
 │   ├── utils.js, layout.js, payment.js, orders.js, receipt.js
 │   ├── home.js, catalog.js, detail.js, pesan.js, keranjang.js, login.js, pesanan.js
 │   └── admin.js      Semua logika Dashboard Admin
@@ -39,12 +41,13 @@ lombok-akrilik/
 ```
 
 ## Alur pelanggan
-1. Pilih produk di `pesan.html`, lalu pilih **ukuran** dan **jumlah**: harga satuan dan total tampil otomatis.
-2. Isi catatan pemesanan, unggah **foto/video referensi** (maks. 5 file, video maks. 30 MB).
-3. **Tambah ke Keranjang** (bisa banyak produk), buka **Keranjang**.
-4. **Checkout** (perlu login): isi data, pilih metode pembayaran, dapat kode pesanan.
-5. Pantau tahap pesanan dan status pembayaran di **Pesanan Saya**.
-6. Pesanan yang belum dibayar dan belum masuk desain bisa dibatalkan sendiri lewat tombol **Batalkan Pesanan** (stok otomatis kembali, admin melihat label "Dibatalkan pelanggan" beserta alasannya). Pesanan yang sudah dibayar/diproses dibatalkan lewat WhatsApp.
+1. Klik **Pesan** pada produk (atau pilih kartu produk di `pesan.html`).
+2. Isi jumlah pada satu atau beberapa **ukuran** sekaligus.
+3. Isi catatan dan unggah **foto/video referensi** (maks. 5 file).
+4. **Checkout Langsung** (keranjang tidak berubah) atau **Tambah ke Keranjang**.
+5. Pilih **Ambil di toko** / **Kirim ke alamat** (+ jasa pengiriman), lalu metode pembayaran. Perlu login.
+6. Di **Pesanan Saya**, ketik kode pesanan: hasil muncul otomatis.
+7. Bertanya atau kirim bukti bayar lewat **Chat Admin** (`chat.html`); admin membalas di tab **Chat**.
 
 ## Dashboard Admin (admin.html)
 Tampilan admin sengaja berbeda dari website pelanggan: sidebar gelap beraksen indigo (pelanggan: merah-putih).
@@ -55,10 +58,12 @@ Username terakhir terisi otomatis, dan browser (Chrome/Edge) menawarkan menyimpa
 - **Ringkasan**: pesanan belum dibayar, dalam proses, pendapatan, stok menipis.
 - **Pesanan**: ubah **tahap pesanan** (diterima, menunggu bayar, dibayar, desain, produksi, finishing, siap, selesai, dibatalkan) dan tandai **sudah/belum dibayar** langsung dari tabel. Tombol **Detail** menampilkan catatan pelanggan serta foto/video referensinya, dan form catatan untuk pelanggan. Pesanan dibatalkan otomatis mengembalikan stok; pesanan berstatus Dibatalkan bisa dihapus dari riwayat (tombol Hapus per baris, atau Hapus semua yang dibatalkan).
 - **Produk & Stok**: tambah produk (foto, ukuran, harga, stok), ubah stok langsung di tabel, filter cek stok (Tersedia/Menipis/Habis), tombol **Cek** (lihat produk seperti pelanggan), edit, dan **hapus** (satu atau banyak sekaligus). Produk yang dihapus langsung hilang dari website.
+- **Chat**: balas pertanyaan pelanggan (teks dan foto).
+- **Edit massal**: centang dua produk atau lebih di Produk & Stok, lalu **Edit yang dipilih**.
 - **Pengaturan**: ganti password admin, cadangkan/pulihkan data, reset produk ke data awal.
 
 ## Yang paling sering diedit
-- **Nomor WA, sosmed, email, maps, pembayaran, akun admin awal** → `js/config.js`
+- **Kurir & tarif, nomor telepon, sosmed, email, maps, pembayaran, akun admin awal** → `js/config.js`
 - **Data awal produk/harga/stok** → `js/products.js` (setelah admin mengubah produk, data di browser yang dipakai; gunakan Reset produk bila ingin kembali ke data awal)
 - **Warna tema** → `css/style.css`, bagian `:root`
 - **Isi header/footer** → `js/layout.js`
@@ -83,11 +88,11 @@ Tanpa langkah ini website berjalan dalam mode lokal. Dengan Firebase (gratis unt
 Setelah aktif: produk, stok, akun pelanggan, dan pesanan tersimpan online. Pesanan baru muncul di dashboard admin di HP mana pun beberapa detik setelah checkout. Perubahan tahap/pembayaran dari admin muncul di Pesanan Saya milik pelanggan.
 
 Hal yang berubah di mode online:
-- Foto referensi disimpan online (otomatis dikecilkan). **Video tidak bisa diunggah**; pelanggan diminta mengirim lewat WhatsApp.
+- Foto referensi disimpan online (otomatis dikecilkan). **Video tidak bisa diunggah**; pelanggan diminta mengirim lewat Chat (foto).
 - Pelanggan hanya melihat pesanannya sendiri; admin melihat semua. Akun pelanggan bisa dipakai masuk dari HP mana pun.
 - Password admin tetap dari `js/config.js`. Fitur ganti password di Pengaturan hanya berlaku di perangkat itu.
 
 ## Batasan penting
 - Login admin dan pelanggan adalah pagar di sisi browser, **bukan keamanan sungguhan**. Aturan di `firestore.rules` sengaja longgar karena tanpa Firebase Authentication database tidak bisa membedakan admin dan pelanggan. Artinya orang yang paham teknis bisa membaca/mengubah data pesanan lewat konfigurasi publik. Jangan menyimpan data sensitif, dan pakai password admin yang unik. Untuk keamanan penuh, langkah berikutnya adalah Firebase Authentication + aturan per peran.
 - Mode lokal (tanpa Firebase): semua data di browser perangkat itu saja, hilang bila cache dihapus. Gunakan **Cadangkan data** di Pengaturan.
-- Jalur cadangan: tombol **Kirim Pesanan ke WhatsApp** di Pesanan Saya tetap mengirim rincian pesanan ke WhatsApp toko.
+- **Chat antar perangkat hanya jalan bila Firebase aktif.** Tempel ulang `firestore.rules` (ada koleksi baru `chats`). Dengan aturan longgar ini, isi chat juga bisa dibaca orang yang paham teknis.

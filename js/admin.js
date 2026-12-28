@@ -1,6 +1,6 @@
 /**
  * DASHBOARD ADMIN (admin.html)
- * Tab: Ringkasan, Pesanan, Produk & Stok, Pengaturan.
+ * Tab: Ringkasan, Pesanan, Produk & Stok, Chat, Pengaturan.
  * Hanya bisa dibuka setelah login sebagai admin (lihat js/auth.js).
  */
 (function () {
@@ -42,12 +42,6 @@
   function badge(status) {
     var cls = status === "selesai" ? "ok" : status === "dibatalkan" ? "bad" : status === "menunggu_bayar" || status === "diterima" ? "wait" : "go";
     return '<span class="status status--' + cls + '">' + esc(STATUS_TEXT[status] || status) + "</span>";
-  }
-
-  function customerWaLink(order, text) {
-    var n = String(order.wa || "").replace(/\D/g, "");
-    if (n.charAt(0) === "0") n = "62" + n.slice(1);
-    return "https://wa.me/" + n + (text ? "?text=" + encodeURIComponent(text) : "");
   }
 
   var toastTimer;
@@ -227,7 +221,7 @@
       return (
         "<tr>" +
         "<td><b>" + esc(o.kode) + "</b><small>" + esc(fmtDate(o.tanggal)) + "</small>" + (o.dibatalkanOleh === "pelanggan" ? '<span class="by-customer">Dibatalkan pelanggan</span>' : "") + "</td>" +
-        "<td>" + esc(o.nama) + '<small><a class="link-accent" target="_blank" rel="noopener" href="' + customerWaLink(o) + '">' + esc(o.wa) + "</a></small></td>" +
+        "<td>" + esc(o.nama) + '<small>' + esc(o.wa) + '</small><button type="button" class="a-btn" data-act="chat-customer" data-code="' + esc(o.kode) + '">Chat</button></td>' +
         "<td>" + esc(App.orders.summary(o)) + (files ? "<small>&#128206; " + files + " foto/video referensi</small>" : "") + "</td>" +
         '<td class="num"><b>' + rp(o.total) + "</b></td>" +
         '<td><button type="button" class="pay-toggle ' + (paid ? "pay-toggle--yes" : "pay-toggle--no") + '" data-act="pay" data-code="' + esc(o.kode) + '" title="Klik untuk mengubah">' + (paid ? "&#10003; Sudah dibayar" : "Belum dibayar") + "</button></td>" +
@@ -275,20 +269,18 @@
       }).join("");
       return (
         '<div class="o-item"><div class="o-item__top"><div><b>' + (n + 1) + ". " + esc(i.nama) + "</b><br><small>" + esc(i.ukuran) + " · " + rp(i.harga) + " × " + i.jumlah + "</small></div><b>" + rp(i.harga * i.jumlah) + "</b></div>" +
-        (i.catatan ? '<div class="o-item__note"><small>Catatan pemesanan</small><br>' + esc(i.catatan) + "</div>" : '<div class="a-sub" style="margin-top:6px">Tidak ada catatan.</div>') +
+        (i.catatan ? '<div class="o-item__note"><small>Catatan pemesanan</small><br><span class="pre">' + esc(i.catatan) + "</span></div>" : '<div class="a-sub" style="margin-top:6px">Tidak ada catatan.</div>') +
         (media ? '<div class="o-media">' + media + "</div>" : "") +
         "</div>"
       );
     }).join("");
-
-    var waText = "Halo " + o.nama + ", ini Lombok Akrilik. Pesanan " + o.kode + " saat ini: " + (STATUS_TEXT[o.status] || o.status) + ".";
 
     openModal(
       '<div class="modal__head"><div><h2>Pesanan ' + esc(o.kode) + '</h2><p class="a-sub">Dibuat ' + esc(fmtDate(o.tanggal)) + "</p></div>" +
       '<button type="button" class="modal__x" data-act="close" aria-label="Tutup">&times;</button></div>' +
       '<div class="kv">' +
       "<div><small>Nama</small><b>" + esc(o.nama) + "</b></div>" +
-      '<div><small>WhatsApp</small><b><a class="link-accent" target="_blank" rel="noopener" href="' + customerWaLink(o, waText) + '">' + esc(o.wa) + " &#8599;</a></b></div>" +
+      '<div><small>No. HP</small><b>' + esc(o.wa) + ' <button type="button" class="a-btn" data-act="chat-customer" data-code="' + esc(o.kode) + '">Chat</button></b></div>' +
       "<div><small>Pengambilan</small><b>" + esc(o.pengambilan) + "</b></div>" +
       "<div><small>Metode pembayaran</small><b>" + esc(o.metode) + "</b></div>" +
       (o.ongkir ? "<div><small>Ongkir (" + (o.beratGram / 1000).toFixed(1) + " kg)</small><b>" + rp(o.ongkir) + "</b></div>" : "") +
@@ -307,7 +299,7 @@
       '<option value="belum"' + (o.bayar !== "lunas" ? " selected" : "") + ">Belum dibayar</option>" +
       '<option value="lunas"' + (o.bayar === "lunas" ? " selected" : "") + ">Sudah dibayar (lunas)</option></select></label>" +
       "</div>" +
-      '<label class="a-field"><span>Catatan untuk pelanggan (tampil di Pesanan Saya)</span><textarea id="d-catatan" rows="2" placeholder="mis. Desain sudah dikirim ke WhatsApp, estimasi selesai 3 hari.">' + esc(o.catatan || "") + "</textarea></label>" +
+      '<label class="a-field"><span>Catatan untuk pelanggan (tampil di Pesanan Saya)</span><textarea id="d-catatan" rows="2" placeholder="mis. Desain sudah dikirim lewat Chat, estimasi selesai 3 hari.">' + esc(o.catatan || "") + "</textarea></label>" +
       '<div class="modal__foot"><button type="button" class="a-btn" data-act="close">Batal</button>' +
       '<button type="button" class="a-btn a-btn--primary" data-act="save-order" data-code="' + esc(o.kode) + '">Simpan Perubahan</button></div>'
     );
@@ -319,7 +311,7 @@
       var name = fig.getAttribute("data-name");
       Media.url(id).then(function (url) {
         if (!url) {
-          fig.innerHTML = '<div class="missing">File tidak ditemukan di browser ini.<br>Minta pelanggan kirim via WhatsApp.</div>';
+          fig.innerHTML = '<div class="missing">File tidak ditemukan di browser ini.<br>Minta pelanggan kirim lewat Chat.</div>';
           return;
         }
         objectUrls.push(url);
@@ -336,6 +328,11 @@
 
   var productQuery = "";
   var productFilter = "semua"; // semua | tersedia | menipis | habis
+  var selected = {}; // slug produk yang dicentang (tetap ada saat cari / filter)
+
+  function selectedSlugs() {
+    return Store.products().map(function (p) { return p.slug; }).filter(function (sl) { return selected[sl]; });
+  }
 
   function priceRange(p) {
     if (!p.sizes.length) return "-";
@@ -368,7 +365,7 @@
       var state = p.stok === 0 ? '<span class="status status--bad">Habis</span>' : p.stok <= LOW_STOCK ? '<span class="status status--wait">Menipis</span>' : '<span class="status status--ok">Tersedia</span>';
       return (
         "<tr>" +
-        '<td><input type="checkbox" data-sel="' + esc(p.slug) + '" aria-label="Pilih ' + esc(p.name) + '"></td>' +
+        '<td><input type="checkbox" data-sel="' + esc(p.slug) + '"' + (selected[p.slug] ? " checked" : "") + ' aria-label="Pilih ' + esc(p.name) + '"></td>' +
         '<td><img class="thumb" src="' + esc(App.productImage(p)) + '" alt="" onerror="this.onerror=null;this.src=\'images/logo.png\'"></td>' +
         "<td><b>" + esc(p.name) + "</b><small>" + esc(p.category) + "</small></td>" +
         "<td>" + priceRange(p) + "<small>" + p.sizes.length + " ukuran</small></td>" +
@@ -391,8 +388,11 @@
       '<button type="button" class="a-btn a-btn--primary" data-act="add-product">+ Tambah Produk</button></div>' +
       '<div class="chips">' + chips + "</div>" +
       '<div class="toolbar"><input type="search" id="p-q" placeholder="Cari produk atau kategori..." value="' + esc(productQuery) + '">' +
+      '<button type="button" class="a-btn a-btn--primary" data-act="bulk-edit" id="bulk-edit" hidden>Edit yang dipilih</button>' +
       '<button type="button" class="a-btn a-btn--danger" data-act="del-selected" id="del-selected" hidden>Hapus yang dipilih</button></div>' +
       '<div class="table-wrap"><table><thead><tr><th style="width:36px"><input type="checkbox" id="sel-all" aria-label="Pilih semua"></th><th></th><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+
+    updateSelectionUi();
 
     var pq = App.$("#p-q");
     pq.addEventListener("input", function () {
@@ -406,11 +406,116 @@
   }
 
   function updateSelectionUi() {
-    var picked = App.$all("[data-sel]:checked");
-    var btn = App.$("#del-selected");
-    if (!btn) return;
-    btn.hidden = picked.length === 0;
-    btn.textContent = "Hapus yang dipilih (" + picked.length + ")";
+    var count = selectedSlugs().length;
+    var del = App.$("#del-selected");
+    var edit = App.$("#bulk-edit");
+    if (!del) return;
+    del.hidden = edit.hidden = count === 0;
+    del.textContent = "Hapus yang dipilih (" + count + ")";
+    edit.textContent = "Edit yang dipilih (" + count + ")";
+    var boxes = App.$all("[data-sel]");
+    var on = boxes.filter(function (c) { return c.checked; }).length;
+    var all = App.$("#sel-all");
+    all.checked = boxes.length > 0 && on === boxes.length;
+    all.indeterminate = on > 0 && on < boxes.length;
+  }
+
+  /* ---------- Edit beberapa produk sekaligus ---------- */
+
+  function catOptions(current) {
+    return Store.allCategories().map(function (c) {
+      return '<option value="' + esc(c) + '"' + (c === current ? " selected" : "") + ">" + esc(c) + "</option>";
+    }).join("");
+  }
+
+  function bulkForm(slugs) {
+    var list = slugs.map(Store.getProduct).filter(Boolean);
+    if (!list.length) return;
+    var items = list.map(function (p) {
+      return (
+        '<fieldset class="bulk-item" data-slug="' + esc(p.slug) + '"><legend>' + esc(p.name) + "</legend>" +
+        '<div class="a-grid2">' +
+        '<label class="a-field"><span>Nama produk</span><input type="text" data-f="name" value="' + esc(p.name) + '"></label>' +
+        '<label class="a-field"><span>Kategori</span><select data-f="category">' + catOptions(p.category) + "</select></label>" +
+        '<label class="a-field"><span>Stok</span><input type="number" min="0" data-f="stok" value="' + p.stok + '"></label>' +
+        '<label class="a-field"><span>Berat (gram)</span><input type="number" min="0" data-f="berat" value="' + (p.berat || "") + '"></label>' +
+        "</div>" +
+        '<div class="bulk-prices">' + p.sizes.map(function (s, i) {
+          return '<label class="a-field"><span>Harga ' + esc(s.label) + '</span><input type="number" min="0" step="500" data-price="' + i + '" data-old="' + s.harga + '" value="' + s.harga + '"></label>';
+        }).join("") + "</div></fieldset>"
+      );
+    }).join("");
+
+    openModal(
+      '<div class="modal__head"><h2>Edit ' + list.length + " produk</h2>" +
+      '<button type="button" class="modal__x" data-act="close" aria-label="Tutup">&times;</button></div>' +
+      '<div class="note-box"><b>Ubah semua sekaligus</b> (kosongkan yang tidak ingin diubah)' +
+      '<div class="a-grid2">' +
+      '<label class="a-field"><span>Stok semua produk</span><input type="number" min="0" id="all-stok"></label>' +
+      '<label class="a-field"><span>Berat semua produk (gram)</span><input type="number" min="0" id="all-berat"></label>' +
+      '<label class="a-field"><span>Kategori semua produk</span><select id="all-cat"><option value="">(tidak diubah)</option>' + catOptions("") + "</select></label>" +
+      '<label class="a-field"><span>Naik/turun harga (%), mis. 10 atau -5</span><input type="number" id="all-pct"></label>' +
+      '</div><button type="button" class="a-btn" data-act="bulk-apply">Terapkan ke semua</button></div>' +
+      '<form id="bulk-form" novalidate>' + items +
+      '<p class="err" id="bulk-err" role="alert" hidden></p>' +
+      '<div class="modal__foot"><button type="button" class="a-btn" data-act="close">Batal</button>' +
+      '<button type="submit" class="a-btn a-btn--primary">Simpan ' + list.length + " Produk</button></div></form>"
+    );
+    App.$("#bulk-form").addEventListener("submit", saveBulk);
+  }
+
+  /** Isi kolom tiap produk dari "Ubah semua sekaligus" (belum disimpan) */
+  function applyBulk() {
+    var stok = App.$("#all-stok").value;
+    var berat = App.$("#all-berat").value;
+    var cat = App.$("#all-cat").value;
+    var pct = parseFloat(App.$("#all-pct").value);
+    App.$all(".bulk-item").forEach(function (box) {
+      if (stok !== "") App.$('[data-f="stok"]', box).value = stok;
+      if (berat !== "") App.$('[data-f="berat"]', box).value = berat;
+      if (cat) App.$('[data-f="category"]', box).value = cat;
+      if (!isNaN(pct)) {
+        // dihitung dari harga lama, jadi menekan dua kali tidak menggandakan kenaikan
+        App.$all("[data-price]", box).forEach(function (input) {
+          input.value = Math.round((Number(input.getAttribute("data-old")) * (1 + pct / 100)) / 500) * 500;
+        });
+      }
+    });
+    toast("Sudah diisi. Periksa lalu klik Simpan.");
+  }
+
+  function saveBulk(e) {
+    e.preventDefault();
+    var err = App.$("#bulk-err");
+    function fail(msg) { err.textContent = msg; err.hidden = false; }
+    err.hidden = true;
+
+    var products = Store.products();
+    var boxes = App.$all(".bulk-item");
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var p = products.filter(function (x) { return x.slug === box.getAttribute("data-slug"); })[0];
+      if (!p) continue;
+      var name = App.$('[data-f="name"]', box).value.trim();
+      var stok = parseInt(App.$('[data-f="stok"]', box).value, 10);
+      if (!name) return fail("Nama produk tidak boleh kosong.");
+      if (!(stok >= 0)) return fail('Stok "' + name + '" harus angka 0 atau lebih.');
+      var prices = App.$all("[data-price]", box);
+      for (var j = 0; j < prices.length; j++) {
+        var harga = parseInt(prices[j].value, 10);
+        var index = Number(prices[j].getAttribute("data-price"));
+        if (!(harga > 0)) return fail('Harga "' + name + '" belum benar.');
+        p.sizes[index].harga = harga;
+      }
+      p.name = name;
+      p.stok = stok;
+      p.category = App.$('[data-f="category"]', box).value;
+      p.berat = Math.max(0, parseInt(App.$('[data-f="berat"]', box).value, 10) || 0);
+    }
+    if (!Store.saveProducts(products)) return fail("Tidak bisa menyimpan (penyimpanan browser penuh?).");
+    selected = {};
+    toast(boxes.length + " produk diperbarui.");
+    closeModal();
   }
 
   function sizeRowHtml(label, harga) {
@@ -543,6 +648,75 @@
     );
   }
 
+  /* ================= CHAT ================= */
+
+  var chatThread = ""; // userId percakapan yang dibuka
+  var chatName = "";
+  var chatUi = null;
+
+  function threads() {
+    var map = {};
+    Store.chats().forEach(function (m) {
+      var t = map[m.userId] || (map[m.userId] = { id: m.userId, nama: "", unread: 0 });
+      if (m.from === "user") {
+        t.nama = m.nama;
+        if (!m.dibaca) t.unread++;
+      }
+      t.last = m;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return String(b.last.waktu).localeCompare(String(a.last.waktu)); });
+  }
+
+  function updateChatBadge() {
+    var n = threads().reduce(function (sum, t) { return sum + t.unread; }, 0);
+    var pill = App.$("#badge-chat");
+    pill.textContent = n;
+    pill.hidden = !n;
+  }
+
+  /** Kerangka dibuat sekali; pembaruan berikutnya tidak menghapus teks yang sedang diketik */
+  function renderChat() {
+    if (!App.$("#adm-chat")) {
+      view.innerHTML =
+        '<div class="a-head"><div><h1>Chat Pelanggan</h1><p class="a-sub">Jawab pertanyaan pelanggan langsung dari website.</p></div></div>' +
+        '<div class="adm-chat" id="adm-chat"><div class="adm-chat__list" id="thread-list"></div>' +
+        '<div class="adm-chat__room"><h3 id="thread-title"></h3><div class="chat" id="thread-room"></div></div></div>';
+      chatUi = null;
+    }
+    var list = threads();
+    var active = list.filter(function (t) { return t.id === chatThread; })[0];
+
+    // ganti percakapan = buat ulang kotak balasan supaya draf tidak salah kirim
+    var room = App.$("#thread-room");
+    if (chatThread && (!chatUi || room.getAttribute("data-user") !== chatThread)) {
+      room.setAttribute("data-user", chatThread);
+      var id = chatThread;
+      chatUi = App.chatUI(room, {
+        side: "admin",
+        thread: function () { return id; },
+        nama: function () { return "Admin"; },
+        onSent: renderChat,
+      });
+    } else if (chatUi) {
+      chatUi.refresh();
+    } else {
+      room.innerHTML = '<p class="chat__empty">Pilih percakapan di daftar.</p>';
+    }
+
+    list = threads(); // sesudah ditandai dibaca
+    App.$("#thread-title").textContent = chatThread ? (active && active.nama) || chatName || "Pelanggan" : "";
+    App.$("#thread-list").innerHTML = list.map(function (t) {
+      return (
+        '<button type="button" class="thread' + (t.id === chatThread ? " is-active" : "") + '" data-act="open-thread" data-user="' + esc(t.id) + '" data-name="' + esc(t.nama || chatName) + '">' +
+        "<b>" + esc(t.nama || "Pelanggan") + (t.id.charAt(0) === "g" ? " <em>(tamu)</em>" : "") + "</b>" +
+        (t.unread ? '<span class="thread__n">' + t.unread + "</span>" : "") +
+        "<small>" + esc((t.last.from === "admin" ? "Kamu: " : "") + (t.last.text || "Foto")) + "</small></button>"
+      );
+    }).join("") || '<p class="empty-row">Belum ada chat masuk.</p>';
+    updateChatBadge();
+  }
+
   /* ================= PENGATURAN ================= */
 
   function renderSettings() {
@@ -652,11 +826,28 @@
       toast(gone2.length + " pesanan dihapus.");
       return render();
     }
+    if (act === "bulk-edit") return bulkForm(selectedSlugs());
+    if (act === "bulk-apply") return applyBulk();
+    if (act === "chat-customer") {
+      var o = Store.findOrder(code);
+      if (!o) return;
+      chatThread = o.userId;
+      chatName = o.nama;
+      if (!modal.hidden) closeModal();
+      if (location.hash === "#chat") render();
+      else location.hash = "chat";
+      return;
+    }
+    if (act === "open-thread") {
+      chatThread = el.getAttribute("data-user");
+      chatName = el.getAttribute("data-name");
+      return renderChat();
+    }
     if (act === "add-product") return productForm(null);
     if (act === "edit-product") return productForm(slug);
     if (act === "del-product") return deleteProducts([slug]);
     if (act === "del-selected") {
-      return deleteProducts(App.$all("[data-sel]:checked").map(function (c) { return c.getAttribute("data-sel"); }));
+      return deleteProducts(selectedSlugs());
     }
     if (act === "add-size") {
       return App.$("#size-rows").insertAdjacentHTML("beforeend", sizeRowHtml("", undefined));
@@ -692,10 +883,16 @@
       return renderProducts();
     }
     if (t.id === "sel-all") {
-      App.$all("[data-sel]").forEach(function (c) { c.checked = t.checked; });
+      App.$all("[data-sel]").forEach(function (c) {
+        c.checked = t.checked;
+        selected[c.getAttribute("data-sel")] = t.checked;
+      });
       return updateSelectionUi();
     }
-    if (t.matches("[data-sel]")) updateSelectionUi();
+    if (t.matches("[data-sel]")) {
+      selected[t.getAttribute("data-sel")] = t.checked;
+      updateSelectionUi();
+    }
   });
 
   App.$("#burger").addEventListener("click", function () {
@@ -720,7 +917,7 @@
   function render() {
     if (!Auth.isAdmin()) return Auth.requireAdmin();
     var hash = (window.location.hash || "#ringkasan").slice(1);
-    tab = ["ringkasan", "pesanan", "produk", "pengaturan"].indexOf(hash) > -1 ? hash : "ringkasan";
+    tab = ["ringkasan", "pesanan", "produk", "chat", "pengaturan"].indexOf(hash) > -1 ? hash : "ringkasan";
     App.$all("#admin-nav a").forEach(function (a) {
       a.classList.toggle("is-active", a.getAttribute("data-tab") === tab);
     });
@@ -728,10 +925,12 @@
     var pill = App.$("#badge-orders");
     pill.textContent = open;
     pill.hidden = !open;
+    updateChatBadge();
 
     if (tab === "ringkasan") renderSummary();
     else if (tab === "pesanan") renderOrders();
     else if (tab === "produk") renderProducts();
+    else if (tab === "chat") renderChat();
     else renderSettings();
   }
 
@@ -742,6 +941,8 @@
 
   // Pesanan baru dari tab pelanggan langsung muncul (kecuali sedang mengisi form)
   window.addEventListener("storage", function () {
+    updateChatBadge();
+    if (tab === "chat") { if (modal.hidden) renderChat(); return; }
     if (modal.hidden && document.activeElement && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) render();
     else if (modal.hidden && tab === "ringkasan") render();
   });
